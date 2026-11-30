@@ -286,7 +286,7 @@ export default function Footer({ onNavigate, onToast }) {
                   }}
                   style={{ textDecoration: 'none' }}
                 >
-                  Delivery Zones &amp; Fees (/delivery)
+                  Delivery Zones &amp; Fees
                 </a>
               </li>
               <li>
@@ -299,7 +299,7 @@ export default function Footer({ onNavigate, onToast }) {
                   }}
                   style={{ textDecoration: 'none' }}
                 >
-                  Contact &amp; Support (/contact)
+                  Contact &amp; Support
                 </a>
               </li>
               <li>
@@ -312,7 +312,7 @@ export default function Footer({ onNavigate, onToast }) {
                   }}
                   style={{ textDecoration: 'none' }}
                 >
-                  Bulk Event &amp; Party Orders (/events)
+                  Bulk Event &amp; Party Orders
                 </a>
               </li>
               <li>
@@ -325,7 +325,7 @@ export default function Footer({ onNavigate, onToast }) {
                   }}
                   style={{ textDecoration: 'none' }}
                 >
-                  Our Story &amp; Heritage (/about)
+                  Our Story &amp; Heritage
                 </a>
               </li>
               <li>

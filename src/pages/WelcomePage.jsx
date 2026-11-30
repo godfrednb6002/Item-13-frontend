@@ -28,6 +28,7 @@ import {
   PhoneCall,
   ExternalLink,
   X,
+  Copy,
   Search,
   ArrowUpDown,
 } from 'lucide-react';
@@ -65,6 +66,31 @@ export default function WelcomePage({
   const [isOrderSearchOpen, setIsOrderSearchOpen] = useState(false);
   const [orderSortBy, setOrderSortBy] = useState('newest'); // 'newest' | 'oldest' | 'price-high' | 'price-low'
   const [isOrderSortOpen, setIsOrderSortOpen] = useState(false);
+  const [collapsedOrders, setCollapsedOrders] = useState({ 'ITM-8921': true, 'ITM-8104': true });
+  const [copiedOrderId, setCopiedOrderId] = useState(null);
+
+  const handleCopyOrderId = (id) => {
+    if (!id) return;
+    try {
+      navigator.clipboard.writeText(id);
+      setCopiedOrderId(id);
+      if (onToast) {
+        onToast(`Order ID #${id} copied to clipboard!`);
+      }
+      setTimeout(() => {
+        setCopiedOrderId((cur) => (cur === id ? null : cur));
+      }, 2000);
+    } catch (e) {
+      console.error('Failed to copy order ID', e);
+    }
+  };
+
+  const toggleOrderCollapse = (orderId) => {
+    setCollapsedOrders((prev) => ({
+      ...prev,
+      [orderId]: !prev[orderId],
+    }));
+  };
   const statPopupRef = useRef(null);
   const orderSortMenuRef = useRef(null);
 
@@ -923,7 +949,7 @@ export default function WelcomePage({
                         {/* Active Order Card */}
                         {(orderStatusTab === 'all' || orderStatusTab === 'in-transit') && (
                         <div
-                          className="order-card active-order"
+                          className={`order-card active-order ${collapsedOrders['ITM-8921'] ? 'is-collapsed' : ''}`}
                           style={{ cursor: 'pointer' }}
                           onClick={() => handleTrackOrder('ITM-8921')}
                           title="Click to view live order tracking"
@@ -931,68 +957,116 @@ export default function WelcomePage({
                           <div className="order-card-header">
                             <div className="order-header-primary">
                               <span className="order-badge in-progress">In Transit</span>
-                              <span className="order-id">#ITM-8921</span>
-                            </div>
-                            <div className="order-header-actions">
-                              <span className="order-date">Today, 4:15 PM</span>
+                              {collapsedOrders['ITM-8921'] ? (
+                                <div className="order-collapsed-summary-inline">
+                                  <span className="order-collapsed-prod-name">Classic Popcorn &amp; Soda Duo</span>
+                                  <span className="order-id">#ITM-8921</span>
+                                </div>
+                              ) : (
+                                <div className="order-id-copy-group">
+                                  <span className="order-id">#ITM-8921</span>
+                                  <button
+                                    type="button"
+                                    className="order-id-copy-btn"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleCopyOrderId('ITM-8921');
+                                    }}
+                                    title="Copy order ID"
+                                    aria-label="Copy order ID ITM-8921"
+                                  >
+                                    {copiedOrderId === 'ITM-8921' ? (
+                                      <Check size={13} className="copy-check-icon" />
+                                    ) : (
+                                      <Copy size={13} />
+                                    )}
+                                    <span className="copy-btn-tooltip">
+                                      {copiedOrderId === 'ITM-8921' ? 'Copied!' : 'Copy ID'}
+                                    </span>
+                                  </button>
+                                </div>
+                              )}
                               <button
                                 type="button"
-                                className="btn-track-order"
+                                className={`order-arrow-collapse-btn ${collapsedOrders['ITM-8921'] ? 'is-collapsed' : ''}`}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleTrackOrder('ITM-8921');
+                                  toggleOrderCollapse('ITM-8921');
                                 }}
+                                aria-label={collapsedOrders['ITM-8921'] ? "Expand order details" : "Collapse order details"}
+                                title={collapsedOrders['ITM-8921'] ? "Expand details" : "Collapse details"}
                               >
-                                <Truck size={14} />
-                                <span>Track Live</span>
+                                <ChevronDown size={18} className={`arrow-collapse-icon ${collapsedOrders['ITM-8921'] ? 'rotated' : ''}`} />
                               </button>
                             </div>
+                            <div className="order-header-actions">
+                              {!collapsedOrders['ITM-8921'] && (
+                                <>
+                                  <span className="order-date">Today, 4:15 PM</span>
+                                  <button
+                                    type="button"
+                                    className="btn-track-order"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleTrackOrder('ITM-8921');
+                                    }}
+                                  >
+                                    <Truck size={14} />
+                                    <span>Track Live</span>
+                                  </button>
+                                </>
+                              )}
+                            </div>
                           </div>
 
-                          <div className="order-items-summary">
-                            <div className="order-item-line">
-                              <span className="item-qty">1x</span>
-                              <span className="item-name">Classic Popcorn &amp; Soda Duo (Large Tub, Extra Butter)</span>
-                              <span className="item-price">GH₵ 51.00</span>
-                            </div>
-                            <button
-                              type="button"
-                              className="btn-toggle-timeline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setIsTimelineExpanded((prev) => !prev);
-                              }}
-                            >
-                              <span>{isTimelineExpanded ? 'Hide progress steps' : 'View progress steps'}</span>
-                              <ChevronDown size={14} className={`timeline-toggle-chevron ${isTimelineExpanded ? 'open' : ''}`} />
-                            </button>
-                          </div>
+                          {!collapsedOrders['ITM-8921'] && (
+                            <>
+                              <div className="order-items-summary">
+                                <div className="order-item-line">
+                                  <span className="item-qty">1x</span>
+                                  <span className="item-name">Classic Popcorn &amp; Soda Duo (Large Tub, Extra Butter)</span>
+                                  <span className="item-price">GH₵ 51.00</span>
+                                </div>
+                                <button
+                                  type="button"
+                                  className="btn-toggle-timeline"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsTimelineExpanded((prev) => !prev);
+                                  }}
+                                >
+                                  <span>{isTimelineExpanded ? 'Hide progress steps' : 'View progress steps'}</span>
+                                  <ChevronDown size={14} className={`timeline-toggle-chevron ${isTimelineExpanded ? 'open' : ''}`} />
+                                </button>
+                              </div>
 
-                          <div className={`order-tracker-timeline ${isTimelineExpanded ? 'is-visible' : 'is-collapsed-mobile'}`}>
-                            <div className="track-step done">
-                              <div className="step-bullet"><Check size={12} /></div>
-                              <span>Order Placed</span>
-                            </div>
-                            <div className="track-step done">
-                              <div className="step-bullet"><Check size={12} /></div>
-                              <span>Popping Fresh</span>
-                            </div>
-                            <div className="track-step current">
-                              <div className="step-bullet"><Clock size={12} /></div>
-                              <span>With Dispatch Rider</span>
-                            </div>
-                            <div className="track-step">
-                              <div className="step-bullet" />
-                              <span>Delivered</span>
-                            </div>
-                          </div>
+                              <div className={`order-tracker-timeline ${isTimelineExpanded ? 'is-visible' : 'is-collapsed-mobile'}`}>
+                                <div className="track-step done">
+                                  <div className="step-bullet"><Check size={12} /></div>
+                                  <span>Order Placed</span>
+                                </div>
+                                <div className="track-step done">
+                                  <div className="step-bullet"><Check size={12} /></div>
+                                  <span>Popping Fresh</span>
+                                </div>
+                                <div className="track-step current">
+                                  <div className="step-bullet"><Clock size={12} /></div>
+                                  <span>With Dispatch Rider</span>
+                                </div>
+                                <div className="track-step">
+                                  <div className="step-bullet" />
+                                  <span>Delivered</span>
+                                </div>
+                              </div>
+                            </>
+                          )}
                         </div>
                         )}
 
                         {/* Past Order Card */}
                         {(orderStatusTab === 'all' || orderStatusTab === 'delivered') && (
                         <div
-                          className="order-card"
+                          className={`order-card ${collapsedOrders['ITM-8104'] ? 'is-collapsed' : ''}`}
                           style={{ cursor: 'pointer' }}
                           onClick={() => handleTrackOrder('ITM-8104')}
                           title="Click to view order delivery details"
@@ -1000,41 +1074,92 @@ export default function WelcomePage({
                           <div className="order-card-header">
                             <div className="order-header-primary">
                               <span className="order-badge completed">Delivered</span>
-                              <span className="order-id">#ITM-8104</span>
-                            </div>
-                            <div className="order-header-actions">
-                              <span className="order-date">October 24, 2026</span>
+                              {collapsedOrders['ITM-8104'] ? (
+                                <div className="order-collapsed-summary-inline">
+                                  <span className="order-collapsed-prod-name">Artisan Golden Caramel Crunch</span>
+                                  <span className="order-id">#ITM-8104</span>
+                                </div>
+                              ) : (
+                                <div className="order-id-copy-group">
+                                  <span className="order-id">#ITM-8104</span>
+                                  <button
+                                    type="button"
+                                    className="order-id-copy-btn"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleCopyOrderId('ITM-8104');
+                                    }}
+                                    title="Copy order ID"
+                                    aria-label="Copy order ID ITM-8104"
+                                  >
+                                    {copiedOrderId === 'ITM-8104' ? (
+                                      <Check size={13} className="copy-check-icon" />
+                                    ) : (
+                                      <Copy size={13} />
+                                    )}
+                                    <span className="copy-btn-tooltip">
+                                      {copiedOrderId === 'ITM-8104' ? 'Copied!' : 'Copy ID'}
+                                    </span>
+                                  </button>
+                                </div>
+                              )}
                               <button
                                 type="button"
-                                className="btn-track-order btn-track-delivered"
+                                className={`order-arrow-collapse-btn ${collapsedOrders['ITM-8104'] ? 'is-collapsed' : ''}`}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleTrackOrder('ITM-8104');
+                                  toggleOrderCollapse('ITM-8104');
                                 }}
+                                aria-label={collapsedOrders['ITM-8104'] ? "Expand order details" : "Collapse order details"}
+                                title={collapsedOrders['ITM-8104'] ? "Expand details" : "Collapse details"}
                               >
-                                <Package size={14} />
-                                <span>View Details</span>
+                                <ChevronDown size={18} className={`arrow-collapse-icon ${collapsedOrders['ITM-8104'] ? 'rotated' : ''}`} />
                               </button>
                             </div>
-                          </div>
-
-                          <div className="order-items-summary">
-                            <div className="order-item-line">
-                              <span className="item-qty">2x</span>
-                              <span className="item-name">Artisan Golden Caramel Crunch (Jumbo Tubs)</span>
-                              <span className="item-price">GH₵ 90.00</span>
+                            <div className="order-header-actions">
+                              {!collapsedOrders['ITM-8104'] && (
+                                <>
+                                  <span className="order-date">October 24, 2026</span>
+                                  <button
+                                    type="button"
+                                    className="btn-track-order btn-track-delivered"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleTrackOrder('ITM-8104');
+                                    }}
+                                  >
+                                    <Package size={14} />
+                                    <span>View Details</span>
+                                  </button>
+                                </>
+                              )}
                             </div>
                           </div>
 
-                          <div className="order-card-actions">
-                            <button
-                              className="btn-reorder"
-                              onClick={() => onNavigate && onNavigate('menu')}
-                            >
-                              Re-order in 1-Click
-                            </button>
-                            <span className="order-total-label">Total: <strong>GH₵ 90.00</strong></span>
-                          </div>
+                          {!collapsedOrders['ITM-8104'] && (
+                            <>
+                              <div className="order-items-summary">
+                                <div className="order-item-line">
+                                  <span className="item-qty">2x</span>
+                                  <span className="item-name">Artisan Golden Caramel Crunch (Jumbo Tubs)</span>
+                                  <span className="item-price">GH₵ 90.00</span>
+                                </div>
+                              </div>
+
+                              <div className="order-card-actions">
+                                <button
+                                  className="btn-reorder"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (onNavigate) onNavigate('menu');
+                                  }}
+                                >
+                                  Re-order in 1-Click
+                                </button>
+                                <span className="order-total-label">Total: <strong>GH₵ 90.00</strong></span>
+                              </div>
+                            </>
+                          )}
                         </div>
                         )}
 
@@ -1111,7 +1236,7 @@ export default function WelcomePage({
                           </a>
                         </div>
                       ) : (
-                        <div className="dash-quick-products fav-products-grid">
+                        <div className="fav-products-grid">
                           {favoriteProducts.map((item) => (
                             <div key={item.id} className="dash-prod-mini-card fav-card">
                               <div className="fav-card-image-wrap">
@@ -1155,10 +1280,10 @@ export default function WelcomePage({
 
                                 <div className="mini-prod-bottom">
                                   <div className="fav-price-box">
-                                    <span className="mini-prod-price">GH₵ {item.price.toFixed(2)}</span>
                                     {item.originalPrice && item.originalPrice > item.price && (
-                                      <span className="fav-old-price">GH₵ {item.originalPrice.toFixed(2)}</span>
+                                      <span className="fav-old-price">GH₵&nbsp;{item.originalPrice.toFixed(2)}</span>
                                     )}
+                                    <span className="mini-prod-price">GH₵&nbsp;{item.price.toFixed(2)}</span>
                                   </div>
 
                                   <button
@@ -1328,6 +1453,7 @@ export default function WelcomePage({
                         onAddToCart={onAddToCart}
                         initialSection={activeTab.startsWith('profile-') ? activeTab.replace('profile-', '') : 'overview'}
                         onSignOut={onSignOut}
+                        isEmbedded={true}
                       />
                     </div>
                   )}

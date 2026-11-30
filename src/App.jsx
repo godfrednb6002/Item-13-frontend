@@ -20,18 +20,72 @@ import OrderTrackingPage, { mockOrder } from './pages/OrderTrackingPage';
 import OrderHistoryPage from './pages/OrderHistoryPage';
 import SavedAddressesPage from './pages/SavedAddressesPage';
 import LandingShowcasePage from './pages/LandingShowcasePage';
+import NotFoundPage from './pages/NotFoundPage';
 import MobileBottomTabs from './components/MobileBottomTabs';
 import FloatingBagButton from './components/FloatingBagButton';
+import { toAuthenticatedUrl, toGuestUrl, isAuthenticatedRoute } from './services/urlMapper';
+
+// Helper to get stored user session across page reloads
+const getStoredUser = () => {
+  try {
+    const raw = localStorage.getItem('item13_user');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+// Cart persistence across refreshes
+const CART_STORAGE_KEY = 'item13_cart_items';
+const getStoredCart = () => {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+};
 
 export default function App() {
   const getInitialPage = () => {
-    const path = window.location.pathname;
+    let path = window.location.pathname;
+    const hasUser = !!getStoredUser();
+
+    // 1. Dual-Routing Enforcement:
+    // If the visitor opens root '/' or empty path, always default to the landing page
+    if (path === '/' || path === '' || path === '/showcase' || path === '/landing') {
+      return 'landing';
+    }
+
+    // If authenticated customer visits other guest storefront routes, redirect to equivalent /a route
+    if (hasUser && !isAuthenticatedRoute(path)) {
+      const authPath = toAuthenticatedUrl(path, window.location.search);
+      window.history.replaceState({}, '', authPath);
+      path = authPath;
+    }
+
+    // If unauthenticated customer visits protected /a/* route, redirect to /login and preserve destination
+    if (!hasUser && isAuthenticatedRoute(path)) {
+      const returnUrl = encodeURIComponent(path + window.location.search);
+      window.history.replaceState({}, '', `/login?redirect=${returnUrl}`);
+      return 'login';
+    }
+
+    // Strip leading /a/ or /a for authenticated paths to match canonical pages
+    if (path.startsWith('/a/')) {
+      path = path.slice(2); // '/a/menu' -> '/menu', '/a/dashboard' -> '/dashboard'
+    } else if (path === '/a') {
+      return 'home'; // /a is the authenticated home page
+    }
+
     if (path.startsWith('/checkout/confirmation')) return 'order-confirmation';
     if (path.startsWith('/checkout')) return 'checkout';
     if (path.startsWith('/payment')) return 'payment';
-    if (path.startsWith('/orders/')) return 'order-tracking';
-    if (path === '/orders' || path === '/order-tracking') return 'account-orders';
-    if (path === '/account/orders') return 'account-orders';
+    if (path.startsWith('/orders/') || path.startsWith('/track-order/')) return 'order-tracking';
+    if (path === '/orders' || path === '/track-order' || path === '/order-tracking') {
+      return hasUser ? 'welcome-orders' : 'account-orders';
+    }
+    if (path === '/account/orders') return hasUser ? 'welcome-orders' : 'account-orders';
     if (path === '/account/addresses' || path === '/dashboard/addresses') return 'welcome-addresses';
     if (path.startsWith('/cart') || path.startsWith('/bag')) return 'cart';
     if (path.startsWith('/dashboard/profile/')) {
@@ -40,8 +94,7 @@ export default function App() {
     }
     if (path === '/dashboard/profile') return 'welcome-profile';
     if (path.startsWith('/profile') || path.startsWith('/account')) {
-      window.history.replaceState({}, '', '/dashboard/profile');
-      return 'welcome-profile';
+      return hasUser ? 'welcome-profile' : 'login';
     }
     if (path.startsWith('/dashboard/')) {
       const sub = path.replace('/dashboard/', '');
@@ -53,28 +106,56 @@ export default function App() {
     if (path.startsWith('/events')) return 'events';
     if (path.startsWith('/contact')) return 'contact';
     if (path.startsWith('/login')) return 'login';
-    if (path.startsWith('/signup')) return 'signup';
+    if (path.startsWith('/signup') || path.startsWith('/register')) return 'signup';
     if (path.startsWith('/account/favorites') || path.startsWith('/favorites')) return 'favorites';
     if (path === '/menu' || path === '/menu/' || path === '/products' || path === '/products/' || path.startsWith('/menu')) return 'menu';
     if (path.startsWith('/products/')) {
       const id = path.replace('/products/', '');
       return 'product-' + id;
     }
-    if (path === '/showcase' || path === '/landing') return 'showcase';
-    if (path === '/' || path === '') return 'showcase';
-    return 'home';
+    if (path === '/home' || path === '/' || path === '' || path === '/showcase') {
+      return 'landing';
+    }
+    if (path === '/404' || path === '/not-found') return 'not-found';
+    return 'not-found';
   };
 
   const [currentPage, setCurrentPage] = useState(getInitialPage);
   const [trackedOrderId, setTrackedOrderId] = useState(
-    window.location.pathname.startsWith('/orders/')
-      ? decodeURIComponent(window.location.pathname.split('/')[2] || mockOrder.id)
-      : mockOrder.id,
+    window.location.pathname.startsWith('/orders/') || window.location.pathname.startsWith('/track-order/')
+      ? decodeURIComponent(window.location.pathname.replace('/orders/', '').replace('/track-order/', '') || mockOrder.id)
+      : mockOrder.id
   );
-  const [user, setUser] = useState(null);
+  const [user, setUserState] = useState(getStoredUser);
+
+  const setUser = (newUser) => {
+    setUserState(newUser);
+    try {
+      if (newUser) {
+        localStorage.setItem('item13_user', JSON.stringify(newUser));
+      } else {
+        localStorage.removeItem('item13_user');
+      }
+    } catch (e) {
+      console.error('Failed to update user session in storage', e);
+    }
+  };
   const [toastMessage, setToastMessage] = useState(null);
   const [activeModal, setActiveModal] = useState(null); // 'signin' | 'login' | 'guest' | 'item' | 'favorites'
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItemsState] = useState(getStoredCart);
+
+  // Synchronize cart changes to localStorage across all cart updates
+  const setCartItems = (updaterOrItems) => {
+    setCartItemsState((prev) => {
+      const nextItems = typeof updaterOrItems === 'function' ? updaterOrItems(prev) : updaterOrItems;
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(nextItems));
+      } catch (e) {
+        console.error('Failed to persist cart items', e);
+      }
+      return nextItems;
+    });
+  };
   const [momoCheckout, setMomoCheckout] = useState(null);
   const cartCount = cartItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -152,20 +233,52 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      const path = window.location.pathname;
+      let path = window.location.pathname;
+      const hasUser = !!getStoredUser();
+
+      // Dual-Routing Enforcement:
+      // If visitor navigates to root or showcase, render landing page
+      if (path === '/' || path === '' || path === '/showcase' || path === '/landing') {
+        setCurrentPage('landing');
+        return;
+      }
+
+      // Redirect logged-in user if they hit other guest URLs back to /a equivalent
+      if (hasUser && !isAuthenticatedRoute(path)) {
+        const authPath = toAuthenticatedUrl(path, window.location.search);
+        window.history.replaceState({}, '', authPath);
+        path = authPath;
+      }
+
+      // Redirect unauthenticated user attempting /a/* to login
+      if (!hasUser && isAuthenticatedRoute(path)) {
+        const returnUrl = encodeURIComponent(path + window.location.search);
+        window.history.replaceState({}, '', `/login?redirect=${returnUrl}`);
+        setCurrentPage('login');
+        return;
+      }
+
+      if (path.startsWith('/a/')) {
+        path = path.slice(2);
+      } else if (path === '/a') {
+        setCurrentPage('home');
+        return;
+      }
+
       if (path.startsWith('/checkout/confirmation')) {
         setCurrentPage('order-confirmation');
       } else if (path.startsWith('/checkout')) {
         setCurrentPage('checkout');
       } else if (path.startsWith('/payment')) {
         setCurrentPage('payment');
-      } else if (path.startsWith('/orders/')) {
+      } else if (path.startsWith('/orders/') || path.startsWith('/track-order/')) {
         setCurrentPage('order-tracking');
-        setTrackedOrderId(decodeURIComponent(path.split('/')[2] || mockOrder.id));
-      } else if (path === '/orders' || path === '/order-tracking') {
-        setCurrentPage('account-orders');
+        const extracted = path.replace('/orders/', '').replace('/track-order/', '');
+        setTrackedOrderId(decodeURIComponent(extracted || mockOrder.id));
+      } else if (path === '/orders' || path === '/track-order' || path === '/order-tracking') {
+        setCurrentPage(hasUser ? 'welcome-orders' : 'account-orders');
       } else if (path === '/account/orders') {
-        setCurrentPage('account-orders');
+        setCurrentPage(hasUser ? 'welcome-orders' : 'account-orders');
       } else if (path === '/account/addresses' || path === '/dashboard/addresses') {
         setCurrentPage('welcome-addresses');
       } else if (path.startsWith('/cart') || path.startsWith('/bag')) {
@@ -177,8 +290,7 @@ export default function App() {
       } else if (path === '/dashboard/profile') {
         setCurrentPage('welcome-profile');
       } else if (path.startsWith('/profile') || path.startsWith('/account')) {
-        window.history.replaceState({}, '', '/dashboard/profile');
-        setCurrentPage('welcome-profile');
+        setCurrentPage(hasUser ? 'welcome-profile' : 'login');
       } else if (path.startsWith('/dashboard/')) {
         const sub = path.replace('/dashboard/', '');
         setCurrentPage('welcome-' + sub);
@@ -194,7 +306,7 @@ export default function App() {
         setCurrentPage('contact');
       } else if (path.startsWith('/login')) {
         setCurrentPage('login');
-      } else if (path.startsWith('/signup')) {
+      } else if (path.startsWith('/signup') || path.startsWith('/register')) {
         setCurrentPage('signup');
       } else if (path.startsWith('/account/favorites') || path.startsWith('/favorites')) {
         setCurrentPage('favorites');
@@ -203,12 +315,12 @@ export default function App() {
       } else if (path.startsWith('/products/')) {
         const id = path.replace('/products/', '');
         setCurrentPage('product-' + id);
-      } else if (path === '/showcase' || path === '/landing') {
-        setCurrentPage('showcase');
-      } else if (path === '/' || path === '') {
-        setCurrentPage(user ? 'home' : 'showcase');
+      } else if (path === '/home' || path === '/' || path === '' || path === '/showcase') {
+        setCurrentPage('landing');
+      } else if (path === '/404' || path === '/not-found') {
+        setCurrentPage('not-found');
       } else {
-        setCurrentPage('home');
+        setCurrentPage('not-found');
       }
     };
     window.addEventListener('popstate', handlePopState);
@@ -216,61 +328,91 @@ export default function App() {
   }, []);
 
   const navigateTo = (page) => {
-    let nextPath = '/';
+    let rawPath = '/';
     if (page === 'cart' || page === 'bag') {
       setIsCartOpen(true);
       return;
     }
     if (page === 'checkout') {
-      nextPath = '/checkout';
+      rawPath = '/checkout';
       setOrderConfirmation(null);
     }
-    else if (page === 'order-confirmation') nextPath = '/checkout/confirmation';
-    else if (page === 'payment') nextPath = '/payment';
+    else if (page === 'order-confirmation') rawPath = '/checkout/confirmation';
+    else if (page === 'payment') rawPath = '/payment';
     else if (page === 'orders' || page === 'track-order' || page === 'order-tracking') {
-      nextPath = user ? '/dashboard/orders' : '/orders';
+      rawPath = user ? '/account/orders' : '/track-order';
       if (user) {
         setCurrentPage('welcome-orders');
       } else {
         setCurrentPage('account-orders');
       }
-      if (window.location.pathname !== nextPath) {
-        window.history.pushState({}, '', nextPath);
+      const fullPath = user ? `/a${rawPath}` : rawPath;
+      if (window.location.pathname !== fullPath) {
+        window.history.pushState({}, '', fullPath);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    else if (page === 'account-orders') nextPath = '/account/orders';
-    else if (page === 'account-addresses' || page === 'addresses') nextPath = '/account/addresses';
-    else if (page === 'delivery') nextPath = '/delivery';
-    else if (page === 'about') nextPath = '/about';
-    else if (page === 'events') nextPath = '/events';
-    else if (page === 'contact') nextPath = '/contact';
-    else if (page === 'login') nextPath = '/login';
-    else if (page === 'signup') nextPath = '/signup';
-    else if (page === 'dashboard' || page === 'welcome') nextPath = '/dashboard';
-    else if (page.startsWith('dashboard/profile/')) nextPath = '/' + page;
-    else if (page.startsWith('dashboard/')) nextPath = '/' + page;
-    else if (page.startsWith('welcome-profile-')) nextPath = '/dashboard/profile/' + page.replace('welcome-profile-', '');
-    else if (page.startsWith('welcome-')) nextPath = '/dashboard/' + page.replace('welcome-', '');
-    else if (page === 'favorites') nextPath = '/account/favorites';
-    else if (page === 'profile') nextPath = '/dashboard/profile';
-    else if (page === 'menu' || page === 'products') nextPath = '/menu';
+    else if (page === 'account-orders') rawPath = user ? '/account/orders' : '/track-order';
+    else if (page === 'account-addresses' || page === 'addresses') rawPath = user ? '/account/addresses' : '/login';
+    else if (page === 'delivery') rawPath = '/delivery';
+    else if (page === 'about') rawPath = '/about';
+    else if (page === 'events') rawPath = '/events';
+    else if (page === 'contact') rawPath = '/contact';
+    else if (page === 'login') rawPath = '/login';
+    else if (page === 'signup' || page === 'register') rawPath = '/signup';
+    else if (page === 'dashboard' || page === 'welcome') rawPath = user ? '/dashboard' : '/login';
+    else if (page.startsWith('dashboard/profile/')) rawPath = '/account/profile/' + page.replace('dashboard/profile/', '');
+    else if (page.startsWith('dashboard/')) rawPath = '/account/' + page.replace('dashboard/', '');
+    else if (page.startsWith('welcome-profile-')) rawPath = '/account/profile/' + page.replace('welcome-profile-', '');
+    else if (page.startsWith('welcome-')) rawPath = '/account/' + page.replace('welcome-', '');
+    else if (page === 'favorites') rawPath = '/favorites';
+    else if (page === 'profile' || page === 'account') rawPath = user ? '/account/profile' : '/login';
+    else if (page === 'menu' || page === 'products') rawPath = '/menu';
     else if (page.startsWith('order-tracking/')) {
       const orderId = page.replace('order-tracking/', '');
       setTrackedOrderId(orderId);
-      nextPath = '/orders/' + encodeURIComponent(orderId);
+      rawPath = '/track-order/' + encodeURIComponent(orderId);
       setCurrentPage('order-tracking');
-      window.history.pushState({}, '', nextPath);
+      const fullPath = user ? `/a${rawPath}` : rawPath;
+      window.history.pushState({}, '', fullPath);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     else if (page.startsWith('product-')) {
       const prodId = page.replace('product-', '');
-      nextPath = '/products/' + prodId;
-    } else if (page === 'showcase' || page === 'landing') {
-      nextPath = '/showcase';
-    } else if (page === 'home') nextPath = '/';
+      rawPath = '/menu/' + prodId;
+    } else if (page === 'landing' || page === 'showcase') {
+      rawPath = user ? '' : '/';
+    } else if (page === 'home') {
+      rawPath = user ? '' : '/';
+    } else if (page === '404' || page === 'not-found') {
+      rawPath = '/404';
+    }
+
+    // Prefix with /a when logged in (unless on public-only error routes like 404)
+    let nextPath = rawPath;
+    if (user) {
+      if (rawPath === '/404') {
+        nextPath = '/a/404';
+      } else if (rawPath === '' || rawPath === '/') {
+        nextPath = '/a';
+      } else {
+        const clean = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+        nextPath = `/a${clean}`;
+      }
+    } else {
+      // Unauthenticated customer must never be on /a routes
+      if (rawPath.startsWith('/a/') || rawPath === '/a') {
+        const clean = rawPath.replace(/^\/a(\/|$)/, '/');
+        const returnUrl = encodeURIComponent(rawPath);
+        nextPath = `/login?redirect=${returnUrl}`;
+        setCurrentPage('login');
+      } else {
+        nextPath = rawPath || '/';
+      }
+    }
+
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, '', nextPath);
     }
@@ -282,6 +424,10 @@ export default function App() {
       } else {
         setCurrentPage(`welcome-${sub}`);
       }
+    } else if (page === 'home') {
+      setCurrentPage(user ? 'home' : 'landing');
+    } else if (page === 'landing' || page === 'showcase') {
+      setCurrentPage('landing');
     } else {
       setCurrentPage(page === 'dashboard' ? 'welcome' : (page === 'products' ? 'menu' : (page === 'profile' ? 'welcome-profile' : page)));
     }
@@ -508,7 +654,8 @@ export default function App() {
           onViewOrder={(orderId) => {
             setTrackedOrderId(orderId);
             setCurrentPage('order-tracking');
-            window.history.pushState({}, '', '/orders/' + encodeURIComponent(orderId));
+            const fullPath = user ? `/a/orders/${encodeURIComponent(orderId)}` : `/orders/${encodeURIComponent(orderId)}`;
+            window.history.pushState({}, '', fullPath);
           }}
           onReorder={addOrderToCart}
           onViewCart={() => {
@@ -600,7 +747,20 @@ export default function App() {
           onNavigate={navigateTo}
           onAuthSuccess={(userData) => {
             setUser(userData);
-            navigateTo('dashboard');
+            // Check for redirect query parameter
+            const params = new URLSearchParams(window.location.search);
+            const redirectParam = params.get('redirect');
+            if (redirectParam) {
+              const targetPath = decodeURIComponent(redirectParam);
+              const authTarget = toAuthenticatedUrl(targetPath);
+              window.history.pushState({}, '', authTarget);
+              // Trigger popstate/re-routing
+              window.dispatchEvent(new PopStateEvent('popstate'));
+            } else {
+              // Direct login defaults directly to the authenticated home page /a
+              window.history.pushState({}, '', '/a');
+              setCurrentPage('home');
+            }
             showToast(`Welcome, ${userData.name || userData.email.split('@')[0]}!`);
           }}
         />
@@ -642,7 +802,8 @@ export default function App() {
           onViewOrder={(orderId) => {
             setTrackedOrderId(orderId);
             setCurrentPage('order-tracking');
-            window.history.pushState({}, '', '/orders/' + encodeURIComponent(orderId));
+            const fullPath = user ? `/a/orders/${encodeURIComponent(orderId)}` : `/orders/${encodeURIComponent(orderId)}`;
+            window.history.pushState({}, '', fullPath);
           }}
           onPlaceOrder={(order) => {
             setOrderConfirmation({
@@ -651,11 +812,14 @@ export default function App() {
             });
             setCartItems([]);
             setCurrentPage('order-confirmation');
-            window.history.pushState({}, '', '/checkout/confirmation');
+            const fullPath = user ? '/a/checkout/confirmation' : '/checkout/confirmation';
+            window.history.pushState({}, '', fullPath);
           }}
           onSignOut={() => {
             setUser(null);
-            navigateTo('home');
+            const guestUrl = toGuestUrl(window.location.pathname, window.location.search);
+            window.history.pushState({}, '', guestUrl);
+            window.dispatchEvent(new PopStateEvent('popstate'));
             showToast('Signed out of Item13.');
           }}
         />
@@ -1028,7 +1192,16 @@ export default function App() {
     );
   }
 
-  if (currentPage === 'showcase' || (!user && currentPage === 'home')) {
+  if (currentPage === 'not-found') {
+    return (
+      <NotFoundPage
+        user={user}
+        onNavigate={navigateTo}
+      />
+    );
+  }
+
+  if (currentPage === 'landing' || (!user && currentPage === 'home')) {
     return (
       <>
         {toastMessage && (
@@ -1165,7 +1338,14 @@ export default function App() {
 
       {/* Top Navigation */}
       <header className="navbar">
-        <a href="/" className="brand-logo" onClick={(e) => { e.preventDefault(); navigateTo('home'); }}>
+        <a
+          href={user ? "/a" : "/"}
+          className="brand-logo"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo(user ? 'home' : 'landing');
+          }}
+        >
           <img
             src="/item13Logo-trimmed.png"
             alt="Item13 Logo"
@@ -1354,6 +1534,9 @@ export default function App() {
                         onClick={() => {
                           setIsNavMenuOpen(false);
                           setUser(null);
+                          const guestUrl = toGuestUrl(window.location.pathname, window.location.search);
+                          window.history.pushState({}, '', guestUrl);
+                          window.dispatchEvent(new PopStateEvent('popstate'));
                           showToast('Signed out of Item13.');
                         }}
                       >

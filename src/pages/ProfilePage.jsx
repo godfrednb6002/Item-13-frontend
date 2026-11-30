@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 import ThemeToggle from '../components/ThemeToggle';
 import SavedAddressesPage from './SavedAddressesPage';
 import {
-  ArrowDownToLine,
   ArrowLeft,
   ArrowRight,
   Bell,
   BookOpen,
   Check,
+  ChevronDown,
   ChevronRight,
   CircleHelp,
   CreditCard,
@@ -15,6 +15,7 @@ import {
   Heart,
   Lock,
   MapPin,
+  Menu,
   Package,
   Pencil,
   Plus,
@@ -37,20 +38,12 @@ import { getSavedFavorites, toggleFavorite } from '../features/catalog/favorites
 const navigation = [
   { id: 'overview', label: 'Overview', icon: UserRound },
   { id: 'favorites', label: 'Customer Favorites', icon: Heart },
-  { id: 'orders', label: 'Orders & returns', icon: Package },
+  { id: 'orders', label: 'Orders & returns', icon: Package, isDirectNav: true },
   { id: 'addresses', label: 'Addresses', icon: MapPin },
   { id: 'payments', label: 'Payments', icon: CreditCard },
   { id: 'preferences', label: 'Preferences', icon: Heart },
   { id: 'security', label: 'Security', icon: ShieldCheck },
 ];
-
-const recentOrder = {
-  number: 'I13-20481',
-  date: 'October 24, 2026',
-  status: 'On its way',
-  items: 'Classic Popcorn & Drink Combo',
-  total: 'GH₵ 45.00',
-};
 
 function SectionHeading({ eyebrow, title, description, action, onAction }) {
   return (
@@ -69,8 +62,10 @@ function SectionHeading({ eyebrow, title, description, action, onAction }) {
   );
 }
 
-function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initialSection = 'overview' }) {
+function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initialSection = 'overview', isEmbedded = false }) {
   const [activeSection, setActiveSection] = useState(initialSection);
+  const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
+  const [isAccountDetailsCollapsed, setIsAccountDetailsCollapsed] = useState(true);
   const [favoriteIds, setFavoriteIds] = useState(getSavedFavorites);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [emailUpdates, setEmailUpdates] = useState(true);
@@ -168,7 +163,13 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
       </section>
 
       <div className="profile-stat-grid">
-        <button className="profile-stat-card" onClick={() => setActiveSection('orders')}>
+        <button className="profile-stat-card" onClick={() => {
+          if (onNavigate) {
+            onNavigate('orders');
+          } else {
+            window.location.href = '/orders';
+          }
+        }}>
           <span className="profile-stat-icon"><Package size={18} /></span>
           <span className="profile-stat-value">3</span>
           <span className="profile-stat-label">Orders placed</span>
@@ -191,181 +192,184 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
         </button>
       </div>
 
-      <section className="profile-panel">
-        <SectionHeading
-          eyebrow="THE LATEST"
-          title="Your recent order"
-          action="View all orders"
-          onAction={() => onNavigate('account-orders')}
-        />
-        <div className="profile-order-row">
-          <div className="profile-order-icon"><ShoppingBag size={20} /></div>
-          <div className="profile-order-main">
-            <div className="profile-order-title-line">
-              <strong>{recentOrder.items}</strong>
-              <span className="profile-status-pill"><span />{recentOrder.status}</span>
-            </div>
-            <span>Order {recentOrder.number} <i /> {recentOrder.date}</span>
-          </div>
-          <strong className="profile-order-total">{recentOrder.total}</strong>
-          <button
-            className="profile-icon-button"
-            aria-label="View order details"
-            onClick={() => notify(`Order ${recentOrder.number} is on its way.`)}
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-        <div className="profile-tracking">
-          <div className="profile-tracking-line"><span /></div>
-          <div className="profile-tracking-labels">
-            <span className="is-complete">Order confirmed</span>
-            <span className="is-current">On its way</span>
-            <span>Delivered</span>
-          </div>
-        </div>
-      </section>
-
       <div className="profile-two-column">
-        {/* Personal Information with Pencil Edit Icon */}
-        <section className="profile-panel">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
+        {/* Personal Information with Collapsible Header & Edit Icon */}
+        <section className={`profile-panel ${isAccountDetailsCollapsed ? 'is-collapsed' : ''}`}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: isAccountDetailsCollapsed ? 0 : '16px',
+              cursor: 'pointer',
+              userSelect: 'none'
+            }}
+            onClick={() => setIsAccountDetailsCollapsed(!isAccountDetailsCollapsed)}
+            title={isAccountDetailsCollapsed ? 'Click to expand Account Details' : 'Click to collapse Account Details'}
+          >
             <div>
               <span className="profile-eyebrow">ACCOUNT DETAILS</span>
               <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#ffffff', margin: 0 }}>
                 Personal information
               </h2>
             </div>
-            {!isEditing && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }} onClick={(e) => e.stopPropagation()}>
+              {!isEditing && !isAccountDetailsCollapsed && (
+                <button
+                  className="profile-outline-button"
+                  onClick={handleStartEdit}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '6px 14px',
+                    borderRadius: '20px',
+                    borderColor: 'var(--gold)',
+                    color: 'var(--gold)',
+                    cursor: 'pointer'
+                  }}
+                  title="Edit your details"
+                >
+                  <Pencil size={15} />
+                  <span>Edit</span>
+                </button>
+              )}
               <button
-                className="profile-outline-button"
-                onClick={handleStartEdit}
+                type="button"
+                className="profile-icon-button"
+                onClick={() => setIsAccountDetailsCollapsed(!isAccountDetailsCollapsed)}
+                aria-label={isAccountDetailsCollapsed ? 'Expand Account Details' : 'Collapse Account Details'}
+                title={isAccountDetailsCollapsed ? 'Expand details' : 'Collapse details'}
                 style={{
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: '50%',
+                  width: '36px',
+                  height: '36px',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  padding: '6px 14px',
-                  borderRadius: '20px',
-                  borderColor: 'var(--gold)',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
                   color: 'var(--gold)',
-                  cursor: 'pointer'
+                  transition: 'transform 0.2s ease, background 0.2s ease'
                 }}
-                title="Edit your details"
               >
-                <Pencil size={15} />
-                <span>Edit</span>
+                <ChevronDown
+                  size={18}
+                  style={{
+                    transform: isAccountDetailsCollapsed ? 'rotate(0deg)' : 'rotate(180deg)',
+                    transition: 'transform 0.25s ease'
+                  }}
+                />
               </button>
-            )}
+            </div>
           </div>
 
-          {!isEditing ? (
+          {!isAccountDetailsCollapsed && (
             <>
-              <div className="profile-info-list">
-                <div>
-                  <span>Full name</span>
-                  <strong>{fullName}</strong>
-                </div>
-                <div>
-                  <span>Email address</span>
-                  <strong>{email}</strong>
-                </div>
-                <div>
-                  <span>Phone number (MoMo &amp; Delivery)</span>
-                  <strong>{phoneNumber}</strong>
-                </div>
-                <div>
-                  <span>Default City</span>
-                  <strong>{city}</strong>
-                </div>
-              </div>
-              <button
-                className="profile-outline-button"
-                onClick={handleStartEdit}
-                style={{ marginTop: '16px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-              >
-                <Pencil size={14} /> Edit details
-              </button>
+              {!isEditing ? (
+                <>
+                  <div className="profile-info-list">
+                    <div>
+                      <span>Full name</span>
+                      <strong>{fullName}</strong>
+                    </div>
+                    <div>
+                      <span>Email address</span>
+                      <strong>{email}</strong>
+                    </div>
+                    <div>
+                      <span>Phone number (MoMo &amp; Delivery)</span>
+                      <strong>{phoneNumber}</strong>
+                    </div>
+                    <div>
+                      <span>Default City</span>
+                      <strong>{city}</strong>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={tempFullName}
+                      onChange={(e) => setTempFullName(e.target.value)}
+                      className="dash-input"
+                      style={{ width: '100%' }}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
+                      Email Address
+                    </label>
+                    <input
+                      type="email"
+                      value={tempEmail}
+                      onChange={(e) => setTempEmail(e.target.value)}
+                      className="dash-input"
+                      style={{ width: '100%' }}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
+                      Phone Number (Mobile Money &amp; Delivery)
+                    </label>
+                    <input
+                      type="tel"
+                      value={tempPhoneNumber}
+                      onChange={(e) => setTempPhoneNumber(e.target.value)}
+                      className="dash-input"
+                      style={{ width: '100%' }}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
+                      Default City
+                    </label>
+                    <select
+                      value={tempCity}
+                      onChange={(e) => setTempCity(e.target.value)}
+                      className="dash-input"
+                      style={{ width: '100%' }}
+                    >
+                      <option value="Accra (Greater Accra)">Accra (Greater Accra)</option>
+                      <option value="Tema">Tema</option>
+                      <option value="Kumasi">Kumasi</option>
+                      <option value="Takoradi">Takoradi</option>
+                      <option value="Other Region">Other Region</option>
+                    </select>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
+                    <button
+                      type="submit"
+                      className="profile-gold-button"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      <Save size={15} /> Save Changes
+                    </button>
+                    <button
+                      type="button"
+                      className="profile-outline-button"
+                      onClick={handleCancelEdit}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      <X size={15} /> Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
             </>
-          ) : (
-            <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  value={tempFullName}
-                  onChange={(e) => setTempFullName(e.target.value)}
-                  className="dash-input"
-                  style={{ width: '100%' }}
-                  required
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  value={tempEmail}
-                  onChange={(e) => setTempEmail(e.target.value)}
-                  className="dash-input"
-                  style={{ width: '100%' }}
-                  required
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Phone Number (Mobile Money &amp; Delivery)
-                </label>
-                <input
-                  type="tel"
-                  value={tempPhoneNumber}
-                  onChange={(e) => setTempPhoneNumber(e.target.value)}
-                  className="dash-input"
-                  style={{ width: '100%' }}
-                  required
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Default City
-                </label>
-                <select
-                  value={tempCity}
-                  onChange={(e) => setTempCity(e.target.value)}
-                  className="dash-input"
-                  style={{ width: '100%' }}
-                >
-                  <option value="Accra (Greater Accra)">Accra (Greater Accra)</option>
-                  <option value="Tema">Tema</option>
-                  <option value="Kumasi">Kumasi</option>
-                  <option value="Takoradi">Takoradi</option>
-                  <option value="Other Region">Other Region</option>
-                </select>
-              </div>
-
-              <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
-                <button
-                  type="submit"
-                  className="profile-gold-button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                >
-                  <Save size={15} /> Save Changes
-                </button>
-                <button
-                  type="button"
-                  className="profile-outline-button"
-                  onClick={handleCancelEdit}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                >
-                  <X size={15} /> Cancel
-                </button>
-              </div>
-            </form>
           )}
         </section>
 
@@ -382,38 +386,6 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
             <button aria-label="Add payment method" onClick={() => setActiveSection('payments')}><Plus size={17} /></button>
           </div>
         </section>
-      </div>
-    </>
-  );
-
-  const renderOrders = () => (
-    <>
-      <SectionHeading eyebrow="YOUR PURCHASES" title="Orders & returns" description="Track deliveries, review past orders, and manage returns." action="View all orders" onAction={() => onNavigate('account-orders')} />
-      <section className="profile-panel">
-        <div className="profile-order-row">
-          <div className="profile-order-icon"><ShoppingBag size={20} /></div>
-          <div className="profile-order-main">
-            <div className="profile-order-title-line">
-              <strong>{recentOrder.items}</strong>
-              <span className="profile-status-pill"><span />{recentOrder.status}</span>
-            </div>
-            <span>Order {recentOrder.number} <i /> {recentOrder.date}</span>
-          </div>
-          <strong className="profile-order-total">{recentOrder.total}</strong>
-          <button className="profile-icon-button" aria-label="Track order" onClick={() => notify(`Order ${recentOrder.number} is on its way.`)}>
-            <ChevronRight size={18} />
-          </button>
-        </div>
-        <div className="profile-order-actions">
-          <button className="profile-outline-button" onClick={() => notify('Your order tracking details are up to date.')}>Track order</button>
-          <button className="profile-outline-button" onClick={() => notify('Your receipt is ready to download.')}>
-            <ArrowDownToLine size={15} /> Receipt
-          </button>
-          <button className="profile-outline-button" onClick={() => notify('This order is not currently eligible for a return.')}>Start a return</button>
-        </div>
-      </section>
-      <div className="profile-empty-order">
-        <Check size={17} /> You’re all caught up. Your earlier orders will show here.
       </div>
     </>
   );
@@ -619,7 +591,6 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
   const content = {
     overview: renderOverview,
     favorites: renderFavorites,
-    orders: renderOrders,
     addresses: renderAddresses,
     payments: renderPayments,
     preferences: renderPreferences,
@@ -628,51 +599,108 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
   }[activeSection];
 
   return (
-    <div className="profile-page">
-      <header className="profile-topbar">
-        <a href="/" className="profile-brand" onClick={(e) => { e.preventDefault(); onNavigate('home'); }} aria-label="Item13 home" style={{ textDecoration: 'none' }}>
-          <img src="/item13Logo-trimmed.png" alt="Item13" />
-          <span>THE UNEXPECTED ESSENTIAL</span>
-        </a>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <ThemeToggle />
-          <a href="/dashboard" className="profile-back-link" onClick={(e) => { e.preventDefault(); onNavigate('welcome'); }} style={{ textDecoration: 'none' }}>
-            <ArrowLeft size={16} /> Back to dashboard
+    <div className={`profile-page${isEmbedded ? ' profile-page-embedded' : ''}`}>
+      {!isEmbedded && (
+        <header className="profile-topbar">
+          <a href="/" className="profile-brand" onClick={(e) => { e.preventDefault(); onNavigate('home'); }} aria-label="Item13 home" style={{ textDecoration: 'none' }}>
+            <img src="/item13Logo-trimmed.png" alt="Item13" />
+            <span>THE UNEXPECTED ESSENTIAL</span>
           </a>
-          <a href="/dashboard" className="profile-back-link" onClick={(e) => { e.preventDefault(); onNavigate('welcome'); }} style={{ textDecoration: 'none' }}>
-            Homepage
-          </a>
-        </div>
-      </header>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <ThemeToggle />
+            <a href="/dashboard" className="profile-back-link" onClick={(e) => { e.preventDefault(); onNavigate('welcome'); }} style={{ textDecoration: 'none' }}>
+              <ArrowLeft size={16} /> Back to dashboard
+            </a>
+            <a href="/dashboard" className="profile-back-link" onClick={(e) => { e.preventDefault(); onNavigate('welcome'); }} style={{ textDecoration: 'none' }}>
+              Homepage
+            </a>
+          </div>
+        </header>
+      )}
 
       <main className="profile-layout">
         <div className="profile-page-intro">
           <div>
-            <span className="profile-eyebrow">VIP SNACK CLUB MEMBER</span>
             <h1>My account</h1>
           </div>
-          <button className="profile-logout-button" onClick={onSignOut}>Sign out</button>
+          <button
+            type="button"
+            className="profile-nav-hamburger"
+            onClick={() => setIsNavDrawerOpen(true)}
+            aria-label="Open account navigation"
+            title="Account navigation"
+          >
+            <Menu size={22} />
+          </button>
         </div>
 
-        <div className="profile-dashboard">
-          <aside className="profile-sidebar">
-            <div className="profile-member-card">
-              <div className="profile-avatar">{initials}</div>
-              <div className="profile-member-copy">
-                <strong>{fullName}</strong>
-                <span>{email}</span>
-              </div>
-              <span className="profile-member-badge"><Sparkles size={12} /> VIP MEMBER</span>
-            </div>
-            <nav className="profile-nav" aria-label="Account sections">
-              {navigation.map(({ id, label, icon: Icon }) => (
-                <button key={id} className={`profile-nav-item ${activeSection === id ? 'is-active' : ''}`} onClick={() => setActiveSection(id)}>
-                  <Icon size={17} /><span>{label}</span>{activeSection === id && <ChevronRight size={15} />}
+        {/* Slide-over / Dropdown Drawer for Profile Navigation */}
+        {isNavDrawerOpen && (
+          <div
+            className="profile-drawer-backdrop"
+            onClick={() => setIsNavDrawerOpen(false)}
+          >
+            <aside
+              className="profile-drawer-panel"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="profile-drawer-header">
+                <div className="profile-drawer-member">
+                  <div className="profile-avatar">{initials}</div>
+                  <div className="profile-member-copy">
+                    <strong>{fullName}</strong>
+                    <span>{email}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="profile-drawer-close"
+                  onClick={() => setIsNavDrawerOpen(false)}
+                  aria-label="Close navigation"
+                >
+                  <X size={20} />
                 </button>
-              ))}
-            </nav>
-          </aside>
+              </div>
 
+              <nav className="profile-nav" aria-label="Account sections">
+                {navigation.map(({ id, label, icon: Icon, isDirectNav }) => (
+                  <button
+                    key={id}
+                    className={`profile-nav-item ${activeSection === id ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setIsNavDrawerOpen(false);
+                      if (isDirectNav && id === 'orders') {
+                        if (onNavigate) onNavigate('orders');
+                        else window.location.href = '/orders';
+                      } else {
+                        setActiveSection(id);
+                      }
+                    }}
+                  >
+                    <Icon size={18} />
+                    <span>{label}</span>
+                    {activeSection === id && <ChevronRight size={15} />}
+                  </button>
+                ))}
+              </nav>
+
+              <div className="profile-drawer-footer">
+                <button
+                  type="button"
+                  className="profile-drawer-logout"
+                  onClick={() => {
+                    setIsNavDrawerOpen(false);
+                    onSignOut && onSignOut();
+                  }}
+                >
+                  Sign out
+                </button>
+              </div>
+            </aside>
+          </div>
+        )}
+
+        <div className="profile-dashboard profile-dashboard-single">
           <div className="profile-content" key={activeSection}>
             {content()}
           </div>

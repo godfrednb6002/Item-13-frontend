@@ -4,7 +4,9 @@ import {
   BriefcaseBusiness,
   Building2,
   Check,
+  ChevronDown,
   Home,
+  Loader2,
   MapPin,
   Pencil,
   Plus,
@@ -18,6 +20,7 @@ type AddressType = 'Home' | 'Hostel' | 'Office' | 'Other';
 export type SavedAddress = {
   id: string;
   type: AddressType;
+  customLabel?: string;
   name: string;
   phone: string;
   street: string;
@@ -73,6 +76,7 @@ const mockAddresses: SavedAddress[] = [
 
 const emptyAddress: Omit<SavedAddress, 'id'> = {
   type: 'Home',
+  customLabel: '',
   name: '',
   phone: '',
   street: '',
@@ -110,6 +114,8 @@ function AddressForm({
     address ? { ...address } : { ...emptyAddress },
   );
   const [phoneError, setPhoneError] = useState('');
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationStatus, setLocationStatus] = useState('');
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -121,6 +127,160 @@ function AddressForm({
 
   const update = (field: keyof Omit<SavedAddress, 'id'>, value: string | boolean) => {
     setValues((current) => ({ ...current, [field]: value }));
+  };
+
+  const handleGetCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationStatus('Geolocation is not supported by your browser.');
+      return;
+    }
+
+    setIsLocating(true);
+    setLocationStatus('Locating...');
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const coordsFormatted = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+
+        // Update GPS coordinates immediately
+        setValues((current) => ({
+          ...current,
+          gps_location: coordsFormatted,
+        }));
+
+        try {
+          // Reverse geocoding with fallback to reliably auto-fill street, city, and region
+          let resolved = false;
+
+          // 1. Primary reverse geocode via Nominatim
+          try {
+            const response = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&addressdetails=1`,
+              {
+                headers: {
+                  'Accept-Language': 'en',
+                },
+              }
+            );
+
+            if (response.ok) {
+              const data = await response.json();
+              const addr = data.address || {};
+
+              // Extract best street address
+              const houseNumber = addr.house_number ? `${addr.house_number} ` : '';
+              const road =
+                addr.road ||
+                addr.pedestrian ||
+                addr.street ||
+                addr.footway ||
+                addr.residential ||
+                addr.neighbourhood ||
+                addr.suburb ||
+                '';
+              const streetAddress = road ? `${houseNumber}${road}`.trim() : '';
+
+              // Extract city / town
+              const cityTown =
+                addr.city ||
+                addr.town ||
+                addr.municipality ||
+                addr.district ||
+                addr.suburb ||
+                addr.village ||
+                addr.county ||
+                '';
+
+              // Extract region matching Ghana's 16 regions
+              const stateCandidate = (addr.state || addr.region || addr.province || addr.county || '').toLowerCase();
+              const matchedRegion = regions.find((r) =>
+                stateCandidate.includes(r.toLowerCase()) || r.toLowerCase().includes(stateCandidate)
+              );
+
+              // Extract digital address / postal code if present
+              const postcode = addr.postcode || '';
+
+              // Landmark or suburb details
+              const landmarkDetails =
+                addr.suburb && addr.road && addr.suburb !== addr.road
+                  ? addr.suburb
+                  : addr.neighbourhood || addr.amenity || '';
+
+              setValues((current) => ({
+                ...current,
+                gps_location: postcode || coordsFormatted,
+                street: streetAddress || current.street || `Near ${coordsFormatted}`,
+                city: cityTown || current.city,
+                region: matchedRegion || current.region,
+                details: landmarkDetails ? (current.details ? current.details : landmarkDetails) : current.details,
+              }));
+              resolved = true;
+            }
+          } catch {
+            // Network or CORS issue on primary; will try fallback
+          }
+
+          // 2. Fallback reverse geocode via BigDataCloud client API if Nominatim fails
+          if (!resolved) {
+            try {
+              const bdcRes = await fetch(
+                `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+              );
+              if (bdcRes.ok) {
+                const bdcData = await bdcRes.json();
+                const streetAddress = bdcData.locality || bdcData.principalSubdivision || '';
+                const cityTown = bdcData.city || bdcData.locality || '';
+                const stateCandidate = (bdcData.principalSubdivision || '').toLowerCase();
+                const matchedRegion = regions.find((r) =>
+                  stateCandidate.includes(r.toLowerCase()) || r.toLowerCase().includes(stateCandidate)
+                );
+
+                setValues((current) => ({
+                  ...current,
+                  gps_location: coordsFormatted,
+                  street: streetAddress || current.street || `GPS: ${coordsFormatted}`,
+                  city: cityTown || current.city,
+                  region: matchedRegion || current.region,
+                }));
+                resolved = true;
+              }
+            } catch {
+              // Ignore fallback network error
+            }
+          }
+
+          setLocationStatus(
+            resolved
+              ? 'Street, city, and region filled from your location!'
+              : 'Coordinates captured! You can fine-tune street details.'
+          );
+        } catch {
+          setLocationStatus('Coordinates captured!');
+        } finally {
+          setIsLocating(false);
+          setTimeout(() => setLocationStatus(''), 5000);
+        }
+      },
+      (error) => {
+        setIsLocating(false);
+        if (error.code === error.PERMISSION_DENIED) {
+          setLocationStatus('Location permission was denied.');
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          setLocationStatus('Location information is unavailable.');
+        } else if (error.code === error.TIMEOUT) {
+          setLocationStatus('Location request timed out.');
+        } else {
+          setLocationStatus('Unable to retrieve location.');
+        }
+        setTimeout(() => setLocationStatus(''), 4000);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 10000,
+      }
+    );
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -171,6 +331,18 @@ function AddressForm({
                 );
               })}
             </div>
+            {values.type === 'Other' && (
+              <label className="address-field address-custom-label-field">
+                <span>Location name</span>
+                <input
+                  name="customLabel"
+                  value={values.customLabel || ''}
+                  onChange={(event) => update('customLabel', event.target.value)}
+                  placeholder="e.g. Gym, Mom's House, Studio, Church"
+                  required
+                />
+              </label>
+            )}
           </fieldset>
 
           <div className="address-form-grid">
@@ -205,9 +377,34 @@ function AddressForm({
               <span>GPS / digital address <small>Recommended</small></span>
               <div className="address-gps-control">
                 <MapPin size={16} aria-hidden="true" />
-                <input name="gps_location" value={values.gps_location} onChange={(event) => update('gps_location', event.target.value)} placeholder="Enter GPS coordinates or digital address" />
-                <button type="button" onClick={() => update('gps_location', 'GA-184-6021')}>Use location</button>
+                <input
+                  name="gps_location"
+                  value={values.gps_location}
+                  onChange={(event) => update('gps_location', event.target.value)}
+                  placeholder="Enter GPS coordinates or digital address"
+                />
+                <button
+                  type="button"
+                  className="address-use-location-btn"
+                  onClick={handleGetCurrentLocation}
+                  disabled={isLocating}
+                  title="Use my current location"
+                >
+                  {isLocating ? (
+                    <>
+                      <Loader2 size={12} className="address-location-spinner" aria-hidden="true" />
+                      <span>Locating...</span>
+                    </>
+                  ) : (
+                    <span>Use my current location</span>
+                  )}
+                </button>
               </div>
+              {locationStatus && (
+                <small className="address-location-feedback" role="status">
+                  {locationStatus}
+                </small>
+              )}
             </label>
           </div>
 
@@ -240,6 +437,33 @@ export default function SavedAddressesPage({
   const [editingAddress, setEditingAddress] = useState<SavedAddress | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [notice, setNotice] = useState('');
+  const [noticeVisible, setNoticeVisible] = useState(false);
+  const [collapsedAddresses, setCollapsedAddresses] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!notice) {
+      setNoticeVisible(false);
+      return;
+    }
+    setNoticeVisible(true);
+    const timer = setTimeout(() => {
+      setNoticeVisible(false);
+      setTimeout(() => setNotice(''), 300); // clear text after fade out
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const isAddressCollapsed = (id: string) => {
+    // Default to true (collapsed)
+    return collapsedAddresses[id] === undefined ? true : collapsedAddresses[id];
+  };
+
+  const toggleAddressCollapse = (id: string) => {
+    setCollapsedAddresses((prev) => ({
+      ...prev,
+      [id]: !isAddressCollapsed(id),
+    }));
+  };
 
   const setDefault = (id: string) => {
     setAddresses((current) => current.map((address) => ({ ...address, isDefault: address.id === id })));
@@ -303,54 +527,103 @@ export default function SavedAddressesPage({
           <section className="addresses-grid" aria-label="Your saved delivery addresses">
             {savedAddresses.map((address) => {
               const Icon = typeIcons[address.type];
+              const isCollapsed = isAddressCollapsed(address.id);
+              const displayTitle = address.type === 'Other' && address.customLabel ? address.customLabel : address.type;
               return (
-                <article className={`address-card${address.isDefault ? ' is-default' : ''}`} key={address.id}>
-                  <header className="address-card-header">
+                <article
+                  className={`address-card${address.isDefault ? ' is-default' : ''}${isCollapsed ? ' is-collapsed' : ''}`}
+                  key={address.id}
+                >
+                  {address.isDefault && (
+                    <span className="address-default-badge" title="Default delivery address">
+                      <Check size={11} aria-hidden="true" />
+                      <span>Default</span>
+                    </span>
+                  )}
+                  <header
+                    className="address-card-header address-card-header-clickable"
+                    onClick={() => toggleAddressCollapse(address.id)}
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={!isCollapsed}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleAddressCollapse(address.id);
+                      }
+                    }}
+                  >
                     <div className={`address-category-icon address-category-${address.type.toLowerCase()}`}>
                       <Icon size={19} aria-hidden="true" />
                     </div>
                     <div className="address-card-label">
                       <span>DELIVERY LOCATION</span>
-                      <h2>{address.type}</h2>
+                      <h2>{displayTitle}</h2>
                     </div>
-                    {address.isDefault && <span className="address-default-badge"><Check size={12} aria-hidden="true" /> Default address</span>}
+                    <button
+                      type="button"
+                      className={`address-collapse-btn ${isCollapsed ? 'is-collapsed' : 'is-expanded'}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleAddressCollapse(address.id);
+                      }}
+                      aria-label={isCollapsed ? `Expand ${address.type} address` : `Collapse ${address.type} address`}
+                    >
+                      <ChevronDown size={18} className={`address-collapse-icon ${isCollapsed ? '' : 'rotated'}`} />
+                    </button>
                   </header>
 
-                  <div className="address-card-recipient">
-                    <strong>{address.name}</strong>
-                    <a href={`tel:${address.phone.replace(/\s/g, '')}`}>{address.phone}</a>
-                  </div>
-                  <address className="address-card-lines">
-                    <span>{address.street}</span>
-                    {address.details && <span>{address.details}</span>}
-                    <span>{address.city}, {address.region}</span>
-                    <span>{address.country}</span>
-                  </address>
-                  {address.gps_location && (
-                    <a
-                      className="address-gps-link"
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.gps_location)}`}
-                      target="_blank"
-                      rel="noreferrer"
+                  {/* Summary preview row shown when collapsed */}
+                  {isCollapsed && (
+                    <div
+                      className="address-collapsed-summary"
+                      onClick={() => toggleAddressCollapse(address.id)}
                     >
-                      <MapPin size={15} aria-hidden="true" />
-                      <span>GPS / Digital Address <strong>{address.gps_location}</strong></span>
-                    </a>
+                      <span className="address-summary-name">{address.name}</span>
+                      <span className="address-summary-separator">•</span>
+                      <span className="address-summary-street">{address.street}, {address.city}</span>
+                    </div>
                   )}
 
-                  <footer className="address-card-actions">
-                    <button type="button" onClick={() => { setEditingAddress(address); setIsAdding(true); }}>
-                      <Pencil size={14} aria-hidden="true" /> Edit
-                    </button>
-                    <button className="address-delete-action" type="button" onClick={() => deleteAddress(address)}>
-                      <Trash2 size={14} aria-hidden="true" /> Delete
-                    </button>
-                    {!address.isDefault && (
-                      <button className="address-set-default-action" type="button" onClick={() => setDefault(address.id)}>
-                        Set as default
-                      </button>
-                    )}
-                  </footer>
+                  {!isCollapsed && (
+                    <div className="address-card-body">
+                      <div className="address-card-recipient">
+                        <strong>{address.name}</strong>
+                        <a href={`tel:${address.phone.replace(/\s/g, '')}`}>{address.phone}</a>
+                      </div>
+                      <address className="address-card-lines">
+                        <span>{address.street}</span>
+                        {address.details && <span>{address.details}</span>}
+                        <span>{address.city}, {address.region}</span>
+                        <span>{address.country}</span>
+                      </address>
+                      {address.gps_location && (
+                        <a
+                          className="address-gps-link"
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.gps_location)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <MapPin size={15} aria-hidden="true" />
+                          <span>GPS / Digital Address <strong>{address.gps_location}</strong></span>
+                        </a>
+                      )}
+
+                      <footer className="address-card-actions">
+                        <button type="button" onClick={() => { setEditingAddress(address); setIsAdding(true); }}>
+                          <Pencil size={14} aria-hidden="true" /> Edit
+                        </button>
+                        <button className="address-delete-action" type="button" onClick={() => deleteAddress(address)}>
+                          <Trash2 size={14} aria-hidden="true" /> Delete
+                        </button>
+                        {!address.isDefault && (
+                          <button className="address-set-default-action" type="button" onClick={() => setDefault(address.id)}>
+                            Set as default
+                          </button>
+                        )}
+                      </footer>
+                    </div>
+                  )}
                 </article>
               );
             })}
@@ -367,7 +640,13 @@ export default function SavedAddressesPage({
         <p className="addresses-footnote"><MapPin size={15} aria-hidden="true" /> Your digital address helps our delivery team find you faster.</p>
       </div>
 
-      <div className="addresses-live-notice" role="status" aria-live="polite">{notice}</div>
+      <div
+        className={`addresses-live-notice${noticeVisible ? ' is-visible' : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        {notice}
+      </div>
       {isAdding && (
         <AddressForm
           address={editingAddress}

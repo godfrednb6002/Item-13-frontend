@@ -8,6 +8,7 @@ import {
   ChevronDown,
   CircleHelp,
   Clock3,
+  Copy,
   Download,
   MapPin,
   Package,
@@ -124,6 +125,7 @@ export default function OrderTrackingPage({
   const [whatsappAlerts, setWhatsappAlerts] = useState(false);
   const [status, setStatus] = useState<OrderStatus>(order.status);
   const [notice, setNotice] = useState('');
+  const [isOverviewCollapsed, setIsOverviewCollapsed] = useState(true);
   const purchaseEventSent = useRef(false);
 
   useEffect(() => {
@@ -167,25 +169,81 @@ export default function OrderTrackingPage({
       </header>
 
       <div className="order-layout">
-        <section className="order-intro" aria-labelledby="order-heading">
-          <div className="order-confirmation-icon"><CheckCircle2 size={26} aria-hidden="true" /></div>
-          <p className="order-eyebrow">ORDER CONFIRMED</p>
-          <h1 id="order-heading">Thank you, {firstName}!</h1>
-          <p className="order-intro-copy">We’ve got your order and we’ll keep you posted every step of the way.</p>
-          <div className="order-meta">
-            <span>Order <strong>#{order.id}</strong></span>
-            <span className="order-meta-dot" aria-hidden="true" />
-            <span>Placed {order.orderDate}</span>
-          </div>
-          <div className="order-delivery-banner">
-            <div className="order-delivery-icon"><Truck size={21} aria-hidden="true" /></div>
-            <div>
-              <span>YOUR ESTIMATED DELIVERY</span>
-              <strong>{order.expectedDelivery}</strong>
+        {/* Collapsible Overview Bar */}
+        {isOverviewCollapsed ? (
+          <div className="order-collapsed-summary-bar">
+            <div className="collapsed-summary-left">
+              <span className="order-badge in-transit">
+                <Truck size={14} />
+                <span>{status === 'Cancelled' ? 'Cancelled' : (status === 'Delivered' ? 'Delivered' : 'In Transit')}</span>
+              </span>
+              <span className="collapsed-summary-name" title={order.items.map((i) => i.name).join(', ')}>
+                {order.items.map((i) => i.name).join(', ')}
+              </span>
+              <span className="collapsed-summary-id">#{order.id}</span>
             </div>
-            <span className="order-delivery-status"><span aria-hidden="true" /> {status === 'Cancelled' ? 'Cancelled' : 'On the way'}</span>
+            <button
+              type="button"
+              className="order-arrow-collapse-btn"
+              onClick={() => setIsOverviewCollapsed(false)}
+              aria-label="Expand order overview"
+              title="Expand order overview"
+            >
+              <ChevronDown className="arrow-collapse-icon rotated" size={18} />
+            </button>
           </div>
-        </section>
+        ) : (
+          <section className="order-intro" aria-labelledby="order-heading">
+            <div className="order-intro-top-row">
+              <div className="order-confirmation-icon"><CheckCircle2 size={26} aria-hidden="true" /></div>
+              <button
+                type="button"
+                className="order-arrow-collapse-btn"
+                onClick={() => setIsOverviewCollapsed(true)}
+                title="Collapse details"
+                aria-label="Collapse details"
+              >
+                <ChevronDown size={18} className="arrow-collapse-icon" />
+              </button>
+            </div>
+            <p className="order-eyebrow">ORDER CONFIRMED</p>
+            <h1 id="order-heading">Thank you, {firstName}!</h1>
+            <p className="order-intro-copy">We’ve got your order and we’ll keep you posted every step of the way.</p>
+            <div className="order-meta">
+              <div className="order-id-copy-group">
+                <span>Order <strong>#{order.id}</strong></span>
+                <button
+                  type="button"
+                  className="order-id-copy-btn"
+                  onClick={() => {
+                    try {
+                      navigator.clipboard.writeText(order.id);
+                      setNotice(`Order ID #${order.id} copied to clipboard!`);
+                      setTimeout(() => setNotice(''), 2500);
+                    } catch (e) {
+                      console.error(e);
+                    }
+                  }}
+                  title="Copy order ID"
+                  aria-label={`Copy order ID ${order.id}`}
+                >
+                  <Copy size={13} />
+                  <span className="copy-btn-tooltip">Copy ID</span>
+                </button>
+              </div>
+              <span className="order-meta-dot" aria-hidden="true" />
+              <span>Placed {order.orderDate}</span>
+            </div>
+            <div className="order-delivery-banner">
+              <div className="order-delivery-icon"><Truck size={21} aria-hidden="true" /></div>
+              <div>
+                <span>YOUR ESTIMATED DELIVERY</span>
+                <strong>{order.expectedDelivery}</strong>
+              </div>
+              <span className="order-delivery-status"><span aria-hidden="true" /> {status === 'Cancelled' ? 'Cancelled' : 'In Transit'}</span>
+            </div>
+          </section>
+        )}
 
         <div className="order-content-grid">
           <div className="order-primary-column">

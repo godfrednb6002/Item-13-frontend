@@ -193,41 +193,6 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
         </button>
       </div>
 
-      <section className="profile-panel">
-        <SectionHeading
-          eyebrow="THE LATEST"
-          title="Your recent order"
-          action="View all orders"
-          onAction={() => onNavigate('account-orders')}
-        />
-        <div className="profile-order-row">
-          <div className="profile-order-icon"><ShoppingBag size={20} /></div>
-          <div className="profile-order-main">
-            <div className="profile-order-title-line">
-              <strong>{recentOrder.items}</strong>
-              <span className="profile-status-pill"><span />{recentOrder.status}</span>
-            </div>
-            <span>Order {recentOrder.number} <i /> {recentOrder.date}</span>
-          </div>
-          <strong className="profile-order-total">{recentOrder.total}</strong>
-          <button
-            className="profile-icon-button"
-            aria-label="View order details"
-            onClick={() => notify(`Order ${recentOrder.number} is on its way.`)}
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-        <div className="profile-tracking">
-          <div className="profile-tracking-line"><span /></div>
-          <div className="profile-tracking-labels">
-            <span className="is-complete">Order confirmed</span>
-            <span className="is-current">On its way</span>
-            <span>Delivered</span>
-          </div>
-        </div>
-      </section>
-
       <div className="profile-two-column">
         {/* Personal Information with Pencil Edit Icon */}
         <section className="profile-panel">

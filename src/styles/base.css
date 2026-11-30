@@ -139,6 +139,10 @@ a {
 
 /* Hide scrollbars across mobile view while maintaining smooth touch scrolling */
 @media (max-width: 768px) {
+  .diagonal-bg {
+    display: none !important;
+  }
+
   html,
   body,
   * {

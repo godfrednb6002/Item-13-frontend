@@ -637,14 +637,21 @@ html.light-theme .widget-subtitle {
     grid-template-columns: 1fr;
     gap: 24px;
     padding: calc(90px + env(safe-area-inset-top, 0px)) 20px calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
   }
 
   .hero-left {
-    padding-right: 0;
-    align-items: center;
-    text-align: center;
-    width: 100%;
-    margin-top: 4px;
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+    align-items: center !important;
+    text-align: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 4px auto 0 !important;
+    box-sizing: border-box !important;
   }
 
   .decorative-wave {
@@ -703,11 +710,13 @@ html.light-theme .widget-subtitle {
   }
 
   .hero-desc {
-    font-size: 14px;
-    line-height: 1.55;
-    margin: 0 auto 20px;
-    max-width: 440px;
-    text-align: center;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    margin: 0 auto 20px !important;
+    max-width: min(92vw, 440px) !important;
+    width: 100% !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
   }
 
   .hero-action-row {

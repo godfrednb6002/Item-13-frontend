@@ -7,6 +7,7 @@ import {
   Bell,
   BookOpen,
   Check,
+  ChevronDown,
   ChevronRight,
   CircleHelp,
   CreditCard,
@@ -64,6 +65,7 @@ function SectionHeading({ eyebrow, title, description, action, onAction }) {
 function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initialSection = 'overview', isEmbedded = false }) {
   const [activeSection, setActiveSection] = useState(initialSection);
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
+  const [isAccountDetailsCollapsed, setIsAccountDetailsCollapsed] = useState(true);
   const [favoriteIds, setFavoriteIds] = useState(getSavedFavorites);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [emailUpdates, setEmailUpdates] = useState(true);
@@ -191,145 +193,190 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
       </div>
 
       <div className="profile-two-column">
-        {/* Personal Information with Pencil Edit Icon */}
-        <section className="profile-panel">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
+        {/* Personal Information with Collapsible Header & Edit Icon */}
+        <section className={`profile-panel ${isAccountDetailsCollapsed ? 'is-collapsed' : ''}`}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: isAccountDetailsCollapsed ? 0 : '16px',
+              cursor: 'pointer',
+              userSelect: 'none'
+            }}
+            onClick={() => setIsAccountDetailsCollapsed(!isAccountDetailsCollapsed)}
+            title={isAccountDetailsCollapsed ? 'Click to expand Account Details' : 'Click to collapse Account Details'}
+          >
             <div>
               <span className="profile-eyebrow">ACCOUNT DETAILS</span>
               <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#ffffff', margin: 0 }}>
                 Personal information
               </h2>
             </div>
-            {!isEditing && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }} onClick={(e) => e.stopPropagation()}>
+              {!isEditing && !isAccountDetailsCollapsed && (
+                <button
+                  className="profile-outline-button"
+                  onClick={handleStartEdit}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '6px 14px',
+                    borderRadius: '20px',
+                    borderColor: 'var(--gold)',
+                    color: 'var(--gold)',
+                    cursor: 'pointer'
+                  }}
+                  title="Edit your details"
+                >
+                  <Pencil size={15} />
+                  <span>Edit</span>
+                </button>
+              )}
               <button
-                className="profile-outline-button"
-                onClick={handleStartEdit}
+                type="button"
+                className="profile-icon-button"
+                onClick={() => setIsAccountDetailsCollapsed(!isAccountDetailsCollapsed)}
+                aria-label={isAccountDetailsCollapsed ? 'Expand Account Details' : 'Collapse Account Details'}
+                title={isAccountDetailsCollapsed ? 'Expand details' : 'Collapse details'}
                 style={{
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: '50%',
+                  width: '36px',
+                  height: '36px',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  padding: '6px 14px',
-                  borderRadius: '20px',
-                  borderColor: 'var(--gold)',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
                   color: 'var(--gold)',
-                  cursor: 'pointer'
+                  transition: 'transform 0.2s ease, background 0.2s ease'
                 }}
-                title="Edit your details"
               >
-                <Pencil size={15} />
-                <span>Edit</span>
+                <ChevronDown
+                  size={18}
+                  style={{
+                    transform: isAccountDetailsCollapsed ? 'rotate(0deg)' : 'rotate(180deg)',
+                    transition: 'transform 0.25s ease'
+                  }}
+                />
               </button>
-            )}
+            </div>
           </div>
 
-          {!isEditing ? (
+          {!isAccountDetailsCollapsed && (
             <>
-              <div className="profile-info-list">
-                <div>
-                  <span>Full name</span>
-                  <strong>{fullName}</strong>
-                </div>
-                <div>
-                  <span>Email address</span>
-                  <strong>{email}</strong>
-                </div>
-                <div>
-                  <span>Phone number (MoMo &amp; Delivery)</span>
-                  <strong>{phoneNumber}</strong>
-                </div>
-                <div>
-                  <span>Default City</span>
-                  <strong>{city}</strong>
-                </div>
-              </div>
-              <button
-                className="profile-outline-button"
-                onClick={handleStartEdit}
-                style={{ marginTop: '16px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-              >
-                <Pencil size={14} /> Edit details
-              </button>
+              {!isEditing ? (
+                <>
+                  <div className="profile-info-list">
+                    <div>
+                      <span>Full name</span>
+                      <strong>{fullName}</strong>
+                    </div>
+                    <div>
+                      <span>Email address</span>
+                      <strong>{email}</strong>
+                    </div>
+                    <div>
+                      <span>Phone number (MoMo &amp; Delivery)</span>
+                      <strong>{phoneNumber}</strong>
+                    </div>
+                    <div>
+                      <span>Default City</span>
+                      <strong>{city}</strong>
+                    </div>
+                  </div>
+                  <button
+                    className="profile-outline-button"
+                    onClick={handleStartEdit}
+                    style={{ marginTop: '16px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                  >
+                    <Pencil size={14} /> Edit details
+                  </button>
+                </>
+              ) : (
+                <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={tempFullName}
+                      onChange={(e) => setTempFullName(e.target.value)}
+                      className="dash-input"
+                      style={{ width: '100%' }}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
+                      Email Address
+                    </label>
+                    <input
+                      type="email"
+                      value={tempEmail}
+                      onChange={(e) => setTempEmail(e.target.value)}
+                      className="dash-input"
+                      style={{ width: '100%' }}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
+                      Phone Number (Mobile Money &amp; Delivery)
+                    </label>
+                    <input
+                      type="tel"
+                      value={tempPhoneNumber}
+                      onChange={(e) => setTempPhoneNumber(e.target.value)}
+                      className="dash-input"
+                      style={{ width: '100%' }}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
+                      Default City
+                    </label>
+                    <select
+                      value={tempCity}
+                      onChange={(e) => setTempCity(e.target.value)}
+                      className="dash-input"
+                      style={{ width: '100%' }}
+                    >
+                      <option value="Accra (Greater Accra)">Accra (Greater Accra)</option>
+                      <option value="Tema">Tema</option>
+                      <option value="Kumasi">Kumasi</option>
+                      <option value="Takoradi">Takoradi</option>
+                      <option value="Other Region">Other Region</option>
+                    </select>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
+                    <button
+                      type="submit"
+                      className="profile-gold-button"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      <Save size={15} /> Save Changes
+                    </button>
+                    <button
+                      type="button"
+                      className="profile-outline-button"
+                      onClick={handleCancelEdit}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      <X size={15} /> Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
             </>
-          ) : (
-            <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  value={tempFullName}
-                  onChange={(e) => setTempFullName(e.target.value)}
-                  className="dash-input"
-                  style={{ width: '100%' }}
-                  required
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  value={tempEmail}
-                  onChange={(e) => setTempEmail(e.target.value)}
-                  className="dash-input"
-                  style={{ width: '100%' }}
-                  required
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Phone Number (Mobile Money &amp; Delivery)
-                </label>
-                <input
-                  type="tel"
-                  value={tempPhoneNumber}
-                  onChange={(e) => setTempPhoneNumber(e.target.value)}
-                  className="dash-input"
-                  style={{ width: '100%' }}
-                  required
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#a0a3ad', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Default City
-                </label>
-                <select
-                  value={tempCity}
-                  onChange={(e) => setTempCity(e.target.value)}
-                  className="dash-input"
-                  style={{ width: '100%' }}
-                >
-                  <option value="Accra (Greater Accra)">Accra (Greater Accra)</option>
-                  <option value="Tema">Tema</option>
-                  <option value="Kumasi">Kumasi</option>
-                  <option value="Takoradi">Takoradi</option>
-                  <option value="Other Region">Other Region</option>
-                </select>
-              </div>
-
-              <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
-                <button
-                  type="submit"
-                  className="profile-gold-button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                >
-                  <Save size={15} /> Save Changes
-                </button>
-                <button
-                  type="button"
-                  className="profile-outline-button"
-                  onClick={handleCancelEdit}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                >
-                  <X size={15} /> Cancel
-                </button>
-              </div>
-            </form>
           )}
         </section>
 

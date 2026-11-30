@@ -41,6 +41,7 @@ import CheckoutPage from './CheckoutPage';
 import MenuPage from './MenuPage';
 import ProfilePage from './ProfilePage';
 import SavedAddressesPage from './SavedAddressesPage';
+import LazyImage from '../components/LazyImage';
 
 export default function WelcomePage({
   user,
@@ -775,13 +776,11 @@ export default function WelcomePage({
                         <div className="dash-quick-products dash-quick-products-track">
                           {[...PRODUCTS.slice(0, 6), ...PRODUCTS.slice(0, 6)].map((item, idx) => (
                             <div key={`${item.id}-${idx}`} className={`dash-prod-mini-card ${idx >= 6 ? 'marquee-duplicate' : ''}`}>
-                              <img
+                              <LazyImage
                                 src={item.image}
                                 alt={item.name}
                                 className="mini-prod-img"
-                                onError={(e) => {
-                                  e.target.src = '/bistro-popcorn.jpg';
-                                }}
+                                fallbackSrc="/bistro-popcorn.jpg"
                               />
                               <div className="mini-prod-info">
                                 <span className="mini-prod-tag">{item.category}</span>
@@ -1240,13 +1239,11 @@ export default function WelcomePage({
                           {favoriteProducts.map((item) => (
                             <div key={item.id} className="dash-prod-mini-card fav-card">
                               <div className="fav-card-image-wrap">
-                                <img
+                                <LazyImage
                                   src={item.image}
                                   alt={item.name}
                                   className="mini-prod-img"
-                                  onError={(e) => {
-                                    e.target.src = '/bistro-popcorn.jpg';
-                                  }}
+                                  fallbackSrc="/bistro-popcorn.jpg"
                                 />
                                 <button
                                   type="button"

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Star, ShoppingBag, Check, Plus, Minus, ShieldCheck, Flame, ExternalLink, Info, Heart } from 'lucide-react';
 import { ALLERGEN_DEFINITIONS } from './productsData';
 import { getSavedFavorites, toggleFavorite } from './favoritesStorage';
+import LazyImage from '../../components/LazyImage';
 
 export default function ProductDetailModal({ product, onClose, onAddToCart, onNavigate, onToast }) {
   if (!product) return null;
@@ -58,18 +59,14 @@ export default function ProductDetailModal({ product, onClose, onAddToCart, onNa
         <div className="pdm-grid">
           {/* Left Column: Image showcase */}
           <div className="pdm-visual">
-            <img
+            <LazyImage
               src={product.image}
               alt={product.name}
               className="pdm-main-image"
-              onError={(e) => {
-                if (product.fallbackImage) {
-                  e.target.src = product.fallbackImage;
-                } else {
-                  e.target.src =
-                    'https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=600&auto=format&fit=crop&q=80';
-                }
-              }}
+              fallbackSrc={
+                product.fallbackImage ||
+                'https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=600&auto=format&fit=crop&q=80'
+              }
             />
             {product.badge && <span className="pdm-badge">{product.badge}</span>}
           </div>

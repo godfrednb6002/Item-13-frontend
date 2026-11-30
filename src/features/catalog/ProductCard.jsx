@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Star, ShoppingBag, Eye, Heart } from 'lucide-react';
 import { getSavedFavorites, toggleFavorite } from './favoritesStorage';
+import LazyImage from '../../components/LazyImage';
 
 export default function ProductCard({ product, onAddToCart, onQuickView, onNavigate, onToast }) {
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;
@@ -68,19 +69,14 @@ export default function ProductCard({ product, onAddToCart, onQuickView, onNavig
     <div className={`catalog-card ${isReflecting ? 'has-reflection' : ''}`}>
       {/* Thumbnail + Badges */}
       <div className="catalog-card-image-wrapper">
-        <img
+        <LazyImage
           src={product.image}
           alt={product.name}
           className="catalog-card-img"
-          loading="lazy"
-          onError={(e) => {
-            if (product.fallbackImage) {
-              e.target.src = product.fallbackImage;
-            } else {
-              e.target.src =
-                'https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=600&auto=format&fit=crop&q=80';
-            }
-          }}
+          fallbackSrc={
+            product.fallbackImage ||
+            'https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=600&auto=format&fit=crop&q=80'
+          }
         />
 
         {product.badge && (

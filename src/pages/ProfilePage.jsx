@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import ThemeToggle from '../components/ThemeToggle';
 import SavedAddressesPage from './SavedAddressesPage';
 import {
-  ArrowDownToLine,
   ArrowLeft,
   ArrowRight,
   Bell,
@@ -38,20 +37,12 @@ import { getSavedFavorites, toggleFavorite } from '../features/catalog/favorites
 const navigation = [
   { id: 'overview', label: 'Overview', icon: UserRound },
   { id: 'favorites', label: 'Customer Favorites', icon: Heart },
-  { id: 'orders', label: 'Orders & returns', icon: Package },
+  { id: 'orders', label: 'Orders & returns', icon: Package, isDirectNav: true },
   { id: 'addresses', label: 'Addresses', icon: MapPin },
   { id: 'payments', label: 'Payments', icon: CreditCard },
   { id: 'preferences', label: 'Preferences', icon: Heart },
   { id: 'security', label: 'Security', icon: ShieldCheck },
 ];
-
-const recentOrder = {
-  number: 'I13-20481',
-  date: 'October 24, 2026',
-  status: 'On its way',
-  items: 'Classic Popcorn & Drink Combo',
-  total: 'GH₵ 45.00',
-};
 
 function SectionHeading({ eyebrow, title, description, action, onAction }) {
   return (
@@ -170,7 +161,13 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
       </section>
 
       <div className="profile-stat-grid">
-        <button className="profile-stat-card" onClick={() => setActiveSection('orders')}>
+        <button className="profile-stat-card" onClick={() => {
+          if (onNavigate) {
+            onNavigate('orders');
+          } else {
+            window.location.href = '/orders';
+          }
+        }}>
           <span className="profile-stat-icon"><Package size={18} /></span>
           <span className="profile-stat-value">3</span>
           <span className="profile-stat-label">Orders placed</span>
@@ -349,38 +346,6 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
             <button aria-label="Add payment method" onClick={() => setActiveSection('payments')}><Plus size={17} /></button>
           </div>
         </section>
-      </div>
-    </>
-  );
-
-  const renderOrders = () => (
-    <>
-      <SectionHeading eyebrow="YOUR PURCHASES" title="Orders & returns" description="Track deliveries, review past orders, and manage returns." action="View all orders" onAction={() => onNavigate('account-orders')} />
-      <section className="profile-panel">
-        <div className="profile-order-row">
-          <div className="profile-order-icon"><ShoppingBag size={20} /></div>
-          <div className="profile-order-main">
-            <div className="profile-order-title-line">
-              <strong>{recentOrder.items}</strong>
-              <span className="profile-status-pill"><span />{recentOrder.status}</span>
-            </div>
-            <span>Order {recentOrder.number} <i /> {recentOrder.date}</span>
-          </div>
-          <strong className="profile-order-total">{recentOrder.total}</strong>
-          <button className="profile-icon-button" aria-label="Track order" onClick={() => notify(`Order ${recentOrder.number} is on its way.`)}>
-            <ChevronRight size={18} />
-          </button>
-        </div>
-        <div className="profile-order-actions">
-          <button className="profile-outline-button" onClick={() => notify('Your order tracking details are up to date.')}>Track order</button>
-          <button className="profile-outline-button" onClick={() => notify('Your receipt is ready to download.')}>
-            <ArrowDownToLine size={15} /> Receipt
-          </button>
-          <button className="profile-outline-button" onClick={() => notify('This order is not currently eligible for a return.')}>Start a return</button>
-        </div>
-      </section>
-      <div className="profile-empty-order">
-        <Check size={17} /> You’re all caught up. Your earlier orders will show here.
       </div>
     </>
   );
@@ -586,7 +551,6 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
   const content = {
     overview: renderOverview,
     favorites: renderFavorites,
-    orders: renderOrders,
     addresses: renderAddresses,
     payments: renderPayments,
     preferences: renderPreferences,
@@ -659,13 +623,18 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
               </div>
 
               <nav className="profile-nav" aria-label="Account sections">
-                {navigation.map(({ id, label, icon: Icon }) => (
+                {navigation.map(({ id, label, icon: Icon, isDirectNav }) => (
                   <button
                     key={id}
                     className={`profile-nav-item ${activeSection === id ? 'is-active' : ''}`}
                     onClick={() => {
-                      setActiveSection(id);
                       setIsNavDrawerOpen(false);
+                      if (isDirectNav && id === 'orders') {
+                        if (onNavigate) onNavigate('orders');
+                        else window.location.href = '/orders';
+                      } else {
+                        setActiveSection(id);
+                      }
                     }}
                   >
                     <Icon size={18} />

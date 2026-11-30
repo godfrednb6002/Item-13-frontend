@@ -1281,9 +1281,9 @@ export default function WelcomePage({
                                 <div className="mini-prod-bottom">
                                   <div className="fav-price-box">
                                     {item.originalPrice && item.originalPrice > item.price && (
-                                      <span className="fav-old-price">GH₵ {item.originalPrice.toFixed(2)}</span>
+                                      <span className="fav-old-price">GH₵&nbsp;{item.originalPrice.toFixed(2)}</span>
                                     )}
-                                    <span className="mini-prod-price">GH₵ {item.price.toFixed(2)}</span>
+                                    <span className="mini-prod-price">GH₵&nbsp;{item.price.toFixed(2)}</span>
                                   </div>
 
                                   <button

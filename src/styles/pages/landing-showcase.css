@@ -1219,6 +1219,39 @@ html.light-theme .inspo-big-watermark-title {
   .inspo-hero-container {
     margin-top: 12px;
     margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .inspo-hero-left {
+    align-items: center !important;
+    text-align: center !important;
+    max-width: 100%;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: 0;
+  }
+
+  .inspo-main-heading {
+    text-align: center !important;
+    width: 100%;
+  }
+
+  .inspo-subtext {
+    text-align: center !important;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .inspo-hero-actions-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
   }
 
   .inspo-bottom-showcase {
@@ -1227,6 +1260,17 @@ html.light-theme .inspo-big-watermark-title {
     min-height: 340px;
     margin-top: 10px;
     overflow: visible;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  .inspo-big-watermark-title {
+    font-size: clamp(80px, 22vw, 120px);
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
   }
 
   .inspo-giant-brand-text {

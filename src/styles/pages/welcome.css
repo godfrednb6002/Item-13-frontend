@@ -2572,6 +2572,8 @@ html.light-theme .btn-track-order.btn-track-delivered:hover {
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .fav-old-price {
@@ -2580,23 +2582,34 @@ html.light-theme .btn-track-order.btn-track-delivered:hover {
   color: #ff6347;
   text-decoration: line-through;
   line-height: 1.1;
+  white-space: nowrap;
+}
+
+.fav-card .mini-prod-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
 }
 
 .btn-1click-reorder {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 5px;
   background: var(--gold);
   color: #0f1012;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
-  padding: 8px 14px;
+  padding: 7px 11px;
   border-radius: var(--radius-full);
   cursor: pointer;
   border: none;
-  box-shadow: 0 4px 12px rgba(244, 182, 39, 0.25);
+  box-shadow: 0 3px 10px rgba(244, 182, 39, 0.25);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .btn-1click-reorder:hover {
@@ -2607,6 +2620,88 @@ html.light-theme .btn-track-order.btn-track-delivered:hover {
 
 .btn-1click-reorder .reorder-bolt {
   color: #0f1012;
+  flex-shrink: 0;
+}
+
+/* Tablet & Mobile responsiveness for Favorites Grid and 1-Click Re-order button */
+@media (max-width: 768px) {
+  .fav-card .mini-prod-info {
+    padding: 12px;
+  }
+
+  .fav-card .mini-prod-name {
+    font-size: 13.5px;
+    margin-bottom: 8px;
+  }
+
+  .fav-card .mini-prod-price {
+    font-size: 14.5px;
+  }
+
+  .fav-card .fav-card-image-wrap {
+    height: 140px;
+  }
+
+  .fav-card .mini-prod-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .fav-card .fav-price-box {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .fav-card .btn-1click-reorder {
+    width: 100%;
+    padding: 7px 8px;
+    font-size: 11px;
+    letter-spacing: -0.2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fav-card .mini-prod-info {
+    padding: 10px;
+  }
+
+  .fav-card .mini-prod-name {
+    font-size: 12.5px;
+    margin-bottom: 6px;
+    line-height: 1.25;
+  }
+
+  .fav-card .mini-prod-price {
+    font-size: 13.5px;
+  }
+
+  .fav-card .fav-old-price {
+    font-size: 10.5px;
+  }
+
+  .fav-card .fav-card-image-wrap {
+    height: 125px;
+  }
+
+  .fav-card .btn-1click-reorder {
+    padding: 6px 6px;
+    font-size: 10.5px;
+    gap: 3px;
+  }
+
+  .fav-card .btn-1click-reorder .reorder-bolt {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .fav-card .btn-1click-reorder {
+    padding: 5px 4px;
+    font-size: 10px;
+  }
 }
 
 /* Empty State */

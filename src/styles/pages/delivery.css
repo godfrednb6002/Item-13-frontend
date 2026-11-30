@@ -33,12 +33,15 @@
 .delivery-back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
+  border-radius: 50%;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -920,6 +923,17 @@
     align-items: flex-start;
   }
 
+  .calculator-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-calc-submit {
+    justify-content: center;
+    width: 100%;
+    margin: 0 auto;
+  }
+
   .result-rates {
     width: 100%;
     justify-content: space-between;
@@ -937,6 +951,12 @@
   .schedule-cta {
     max-width: 100%;
     width: 100%;
+  }
+
+  /* On mobile view, hide theme toggle and browse menu button in delivery header */
+  .delivery-page-wrapper .pdp-header-actions .theme-toggle-btn,
+  .delivery-page-wrapper .pdp-header-actions .delivery-nav-menu-btn {
+    display: none !important;
   }
 }
 

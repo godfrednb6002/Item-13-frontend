@@ -1026,6 +1026,7 @@ export default function App() {
           onNavigate={navigateTo}
           onToast={showToast}
           cartCount={cartCount}
+          user={user}
         />
         <FloatingBagButton
           cartCount={cartCount}

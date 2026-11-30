@@ -711,8 +711,26 @@ html.light-theme .widget-subtitle {
   }
 
   .hero-action-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    margin-bottom: 20px;
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto 24px;
+    gap: 14px;
+  }
+
+  .price-container {
+    align-items: center;
+    text-align: center;
+  }
+
+  .btn-buy-now {
+    width: 100%;
+    max-width: 320px;
+    justify-content: center;
+    margin: 0 auto;
   }
 
   .customer-favorites-desktop {
@@ -799,15 +817,5 @@ html.light-theme .widget-subtitle {
     justify-content: flex-end !important;
     flex-wrap: nowrap !important;
     gap: 0 !important;
-  }
-
-  .hero-action-row {
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-
-  .btn-buy-now {
-    width: 100%;
-    justify-content: center;
   }
 }

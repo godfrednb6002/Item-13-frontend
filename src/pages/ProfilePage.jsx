@@ -287,13 +287,6 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
                       <strong>{city}</strong>
                     </div>
                   </div>
-                  <button
-                    className="profile-outline-button"
-                    onClick={handleStartEdit}
-                    style={{ marginTop: '16px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-                  >
-                    <Pencil size={14} /> Edit details
-                  </button>
                 </>
               ) : (
                 <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>

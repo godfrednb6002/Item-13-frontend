@@ -1320,6 +1320,7 @@ export default function App() {
 
           {/* Yellow curved background shape */}
           <path
+            className="diagonal-yellow-path"
             d="M 1120 0 
                L 1440 0 
                L 1440 900 

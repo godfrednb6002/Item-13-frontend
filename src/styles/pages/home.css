@@ -798,6 +798,15 @@ html.light-theme .widget-subtitle {
     padding: 16px 20px;
   }
 
+  .diagonal-bg {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+
   .diagonal-bg-yellow {
     width: 100%;
     height: 52%;

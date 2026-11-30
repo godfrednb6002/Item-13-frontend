@@ -2439,6 +2439,47 @@ html.light-theme .btn-track-order.btn-track-delivered:hover {
   border-color: var(--gold);
 }
 
+/* Static Favorites Grid */
+.fav-products-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+  gap: 20px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  animation: none !important;
+  transform: none !important;
+  overflow: visible !important;
+  padding: 8px 0 24px 0 !important;
+}
+
+.fav-products-grid .dash-prod-mini-card.fav-card {
+  width: 100% !important;
+  max-width: none !important;
+  flex: none !important;
+  margin: 0 !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+.fav-products-grid .dash-prod-mini-card.fav-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(244, 182, 39, 0.3) !important;
+}
+
+@media (max-width: 768px) {
+  .fav-products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important;
+    gap: 14px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .fav-products-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+}
+
 .fav-card {
   position: relative;
 }

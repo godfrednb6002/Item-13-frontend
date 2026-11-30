@@ -1236,7 +1236,7 @@ export default function WelcomePage({
                           </a>
                         </div>
                       ) : (
-                        <div className="dash-quick-products fav-products-grid">
+                        <div className="fav-products-grid">
                           {favoriteProducts.map((item) => (
                             <div key={item.id} className="dash-prod-mini-card fav-card">
                               <div className="fav-card-image-wrap">

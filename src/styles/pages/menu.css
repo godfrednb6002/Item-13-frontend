@@ -10,7 +10,6 @@
   color: var(--text-white);
   position: relative;
   padding-bottom: 80px;
-  overflow-x: clip;
   box-sizing: border-box;
 }
 
@@ -1384,7 +1383,6 @@
 @media (max-width: 680px) {
 
   .menu-page-wrapper {
-    overflow-x: hidden !important;
     max-width: 100vw !important;
     width: 100% !important;
   }

@@ -1025,7 +1025,7 @@ html.light-theme .inspo-btn-order-now:hover {
 .inspo-watermark-track {
   display: inline-flex;
   width: max-content;
-  animation: inspoWatermarkMarquee 28s linear infinite;
+  animation: inspoWatermarkMarquee 40s linear infinite;
   will-change: transform;
 }
 

@@ -1803,7 +1803,7 @@ export default function App() {
       </main>
 
       {/* Global Footer */}
-      <Footer onNavigate={(page) => setCurrentPage(page)} onToast={showToast} />
+      <Footer onNavigate={navigateTo} onToast={showToast} />
 
       {isCartOpen && (
         <CartDrawer

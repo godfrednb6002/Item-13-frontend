@@ -1001,25 +1001,41 @@ html.light-theme .inspo-btn-order-now:hover {
   /* Do NOT clip the top of the package */
 }
 
-/* Big Item 13 text overlayed */
+/* Big Welcome To item13 text overlayed */
 .inspo-big-watermark-title {
   position: absolute;
   bottom: 0px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  width: 100%;
+  overflow: hidden;
   font-family: var(--font-heading, 'Outfit', sans-serif);
   font-size: clamp(140px, 24vw, 360px);
   font-weight: 900;
   letter-spacing: -8px;
   color: rgba(244, 182, 39, 0.16);
   text-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-  text-transform: lowercase;
   white-space: nowrap;
   user-select: none;
-  line-height: 0.8;
+  line-height: 0.85;
   z-index: 1;
   /* In the background behind the package */
   pointer-events: none;
+}
+
+.inspo-watermark-track {
+  display: inline-flex;
+  width: max-content;
+  animation: inspoWatermarkMarquee 28s linear infinite;
+  will-change: transform;
+}
+
+@keyframes inspoWatermarkMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 html.light-theme .inspo-big-watermark-title {
@@ -1269,8 +1285,8 @@ html.light-theme .inspo-big-watermark-title {
   .inspo-big-watermark-title {
     font-size: clamp(80px, 22vw, 120px);
     bottom: 25px;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    transform: none;
   }
 
   .inspo-giant-brand-text {

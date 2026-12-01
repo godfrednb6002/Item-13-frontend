@@ -634,16 +634,18 @@ html.light-theme .widget-subtitle {
 /* Responsive adjustments */
 @media (max-width: 1080px) {
   .hero-content {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
-    padding: calc(90px + env(safe-area-inset-top, 0px)) 20px calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: calc(90px + env(safe-area-inset-top, 0px)) 16px calc(90px + env(safe-area-inset-bottom, 0px)) !important;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
   }
 
-  .hero-left {
+  .hero-left,
+  .hero-right {
+    min-width: 0 !important;
     padding-right: 0 !important;
     padding-left: 0 !important;
     align-items: center !important;
@@ -713,8 +715,9 @@ html.light-theme .widget-subtitle {
     font-size: 14px !important;
     line-height: 1.55 !important;
     margin: 0 auto 20px !important;
-    max-width: min(92vw, 440px) !important;
+    max-width: 100% !important;
     width: 100% !important;
+    padding: 0 4px !important;
     text-align: center !important;
     box-sizing: border-box !important;
   }
@@ -724,10 +727,11 @@ html.light-theme .widget-subtitle {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    max-width: 340px;
-    margin: 0 auto 24px;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto 24px !important;
     gap: 14px;
+    box-sizing: border-box !important;
   }
 
   .price-container {
@@ -737,9 +741,10 @@ html.light-theme .widget-subtitle {
 
   .btn-buy-now {
     width: 100%;
-    max-width: 320px;
+    max-width: min(320px, 100%);
     justify-content: center;
     margin: 0 auto;
+    box-sizing: border-box;
   }
 
   .customer-favorites-desktop {

@@ -21,6 +21,7 @@ import {
   PhoneCall
 } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
+import Footer from '../components/Footer';
 import '../styles/pages/landing-showcase.css';
 
 export default function LandingShowcasePage({
@@ -168,6 +169,7 @@ export default function LandingShowcasePage({
   };
 
   return (
+    <>
     <div className="inspo-landing-page">
       {/* Background ambient lighting */}
       <div className="inspo-ambient-glow" />
@@ -536,5 +538,7 @@ export default function LandingShowcasePage({
         </div>
       </section>
     </div>
+    <Footer onNavigate={onNavigate} onToast={showToast} />
+    </>
   );
 }

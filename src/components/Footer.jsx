@@ -330,11 +330,11 @@ export default function Footer({ onNavigate, onToast }) {
               </li>
               <li>
                 <a
-                  href="/login"
+                  href="/track-order"
                   className="footer-text-link"
                   onClick={(e) => {
                     e.preventDefault();
-                    onNavigate && onNavigate('login');
+                    onNavigate && onNavigate('track-order');
                   }}
                   style={{ textDecoration: 'none' }}
                 >

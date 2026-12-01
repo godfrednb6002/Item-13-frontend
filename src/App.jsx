@@ -817,9 +817,8 @@ export default function App() {
           }}
           onSignOut={() => {
             setUser(null);
-            const guestUrl = toGuestUrl(window.location.pathname, window.location.search);
-            window.history.pushState({}, '', guestUrl);
-            window.dispatchEvent(new PopStateEvent('popstate'));
+            window.history.pushState({}, '', '/');
+            setCurrentPage('landing');
             showToast('Signed out of Item13.');
           }}
         />

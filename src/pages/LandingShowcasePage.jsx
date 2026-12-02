@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
 import Footer from '../components/Footer';
+import LandingDotGrid from '../components/LandingDotGrid';
 import '../styles/pages/landing-showcase.css';
 
 export default function LandingShowcasePage({
@@ -173,6 +174,7 @@ export default function LandingShowcasePage({
     <div className="inspo-landing-page">
       {/* Background ambient lighting */}
       <div className="inspo-ambient-glow" />
+      <LandingDotGrid />
 
       {/* Background flying popcorn image with low opacity overlaying the watermark */}
       <div className="inspo-bg-flying-popcorn" aria-hidden="true">

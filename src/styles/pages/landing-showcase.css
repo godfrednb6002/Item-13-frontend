@@ -1737,3 +1737,20 @@ html.light-theme .inspo-big-watermark-title {
     border-color: rgba(0, 0, 0, 0.15);
   }
 }
+
+/* ==========================================================================
+   LANDING PAGE TRAILING DOT GRID
+   Small dot grid that follows cursor movement with a smooth lerp delay
+   ========================================================================== */
+.inspo-dot-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .inspo-dot-grid {
+    display: none;
+  }
+}

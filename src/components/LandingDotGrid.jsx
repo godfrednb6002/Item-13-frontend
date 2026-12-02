@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Subtle dot-grid overlay for the landing page that trails the cursor
- * with a smooth lerp delay on desktop pointer devices.
+ * Always-visible dot-grid overlay for the landing page that smoothly
+ * shifts/trails with cursor movement on desktop pointer devices.
  */
 export default function LandingDotGrid() {
   const gridRef = useRef(null);
@@ -15,46 +15,46 @@ export default function LandingDotGrid() {
       return;
     }
 
-    let targetX = window.innerWidth / 2;
-    let targetY = window.innerHeight / 2;
-    let currentX = targetX;
-    let currentY = targetY;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
     let rafId = null;
-    let active = false;
 
     const tick = () => {
       const dx = targetX - currentX;
       const dy = targetY - currentY;
 
-      currentX += dx * 0.085;
-      currentY += dy * 0.085;
+      currentX += dx * 0.06;
+      currentY += dy * 0.06;
 
-      el.style.setProperty('--dot-x', `${currentX.toFixed(1)}px`);
-      el.style.setProperty('--dot-y', `${currentY.toFixed(1)}px`);
+      el.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
 
-      if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) {
+      if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) {
         rafId = requestAnimationFrame(tick);
       } else {
         rafId = null;
       }
     };
 
-    const handleMove = (e) => {
-      const rect = el.getBoundingClientRect();
-      targetX = e.clientX - rect.left;
-      targetY = e.clientY - rect.top;
-      if (!active) {
-        active = true;
-        el.classList.add('is-active');
-      }
+    const startLoop = () => {
       if (!rafId) {
         rafId = requestAnimationFrame(tick);
       }
     };
 
+    const handleMove = (e) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      targetX = nx * 44;
+      targetY = ny * 44;
+      startLoop();
+    };
+
     const handleLeave = () => {
-      active = false;
-      el.classList.remove('is-active');
+      targetX = 0;
+      targetY = 0;
+      startLoop();
     };
 
     window.addEventListener('mousemove', handleMove, { passive: true });

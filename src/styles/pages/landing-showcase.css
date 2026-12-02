@@ -1744,33 +1744,17 @@ html.light-theme .inspo-big-watermark-title {
    ========================================================================== */
 .inspo-dot-grid {
   position: absolute;
-  inset: 0;
+  inset: -28px;
   pointer-events: none;
   z-index: 2;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  background-image: radial-gradient(rgba(244, 182, 39, 0.32) 1.5px, transparent 1.5px);
-  background-size: 24px 24px;
-  -webkit-mask-image: radial-gradient(
-    220px circle at var(--dot-x, -999px) var(--dot-y, -999px),
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.5) 45%,
-    transparent 75%
-  );
-  mask-image: radial-gradient(
-    220px circle at var(--dot-x, -999px) var(--dot-y, -999px),
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.5) 45%,
-    transparent 75%
-  );
-}
-
-.inspo-dot-grid.is-active {
   opacity: 1;
+  background-image: radial-gradient(rgba(244, 182, 39, 0.22) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  will-change: transform;
 }
 
 html.light-theme .inspo-dot-grid {
-  background-image: radial-gradient(rgba(164, 109, 0, 0.34) 1.5px, transparent 1.5px);
+  background-image: radial-gradient(rgba(164, 109, 0, 0.24) 1.5px, transparent 1.5px);
 }
 
 @media (hover: none), (pointer: coarse) {

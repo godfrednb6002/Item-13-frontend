@@ -1001,25 +1001,41 @@ html.light-theme .inspo-btn-order-now:hover {
   /* Do NOT clip the top of the package */
 }
 
-/* Big Item 13 text overlayed */
+/* Big Welcome To item13 text overlayed */
 .inspo-big-watermark-title {
   position: absolute;
   bottom: 0px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  width: 100%;
+  overflow: hidden;
   font-family: var(--font-heading, 'Outfit', sans-serif);
   font-size: clamp(140px, 24vw, 360px);
   font-weight: 900;
   letter-spacing: -8px;
   color: rgba(244, 182, 39, 0.16);
   text-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-  text-transform: lowercase;
   white-space: nowrap;
   user-select: none;
-  line-height: 0.8;
+  line-height: 0.85;
   z-index: 1;
   /* In the background behind the package */
   pointer-events: none;
+}
+
+.inspo-watermark-track {
+  display: inline-flex;
+  width: max-content;
+  animation: inspoWatermarkMarquee 40s linear infinite;
+  will-change: transform;
+}
+
+@keyframes inspoWatermarkMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 html.light-theme .inspo-big-watermark-title {
@@ -1219,6 +1235,39 @@ html.light-theme .inspo-big-watermark-title {
   .inspo-hero-container {
     margin-top: 12px;
     margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .inspo-hero-left {
+    align-items: center !important;
+    text-align: center !important;
+    max-width: 100%;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: 0;
+  }
+
+  .inspo-main-heading {
+    text-align: center !important;
+    width: 100%;
+  }
+
+  .inspo-subtext {
+    text-align: center !important;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .inspo-hero-actions-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
   }
 
   .inspo-bottom-showcase {
@@ -1227,6 +1276,17 @@ html.light-theme .inspo-big-watermark-title {
     min-height: 340px;
     margin-top: 10px;
     overflow: visible;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  .inspo-big-watermark-title {
+    font-size: clamp(80px, 22vw, 120px);
+    bottom: 25px;
+    left: 0;
+    transform: none;
   }
 
   .inspo-giant-brand-text {
@@ -1266,12 +1326,12 @@ html.light-theme .inspo-big-watermark-title {
     height: 56px !important;
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.15) 0%,
-      rgba(20, 20, 25, 0.22) 40%,
-      rgba(10, 10, 14, 0.3) 100%
+      rgba(35, 36, 44, 0.88) 0%,
+      rgba(22, 23, 28, 0.82) 40%,
+      rgba(15, 16, 20, 0.86) 100%
     );
-    backdrop-filter: blur(6px) saturate(180%);
-    -webkit-backdrop-filter: blur(6px) saturate(180%);
+    backdrop-filter: blur(11px) saturate(180%);
+    -webkit-backdrop-filter: blur(11px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-top: 1px solid rgba(255, 255, 255, 0.45);
     border-radius: 999px;

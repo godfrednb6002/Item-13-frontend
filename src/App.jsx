@@ -817,9 +817,8 @@ export default function App() {
           }}
           onSignOut={() => {
             setUser(null);
-            const guestUrl = toGuestUrl(window.location.pathname, window.location.search);
-            window.history.pushState({}, '', guestUrl);
-            window.dispatchEvent(new PopStateEvent('popstate'));
+            window.history.pushState({}, '', '/');
+            setCurrentPage('landing');
             showToast('Signed out of Item13.');
           }}
         />
@@ -1026,6 +1025,7 @@ export default function App() {
           onNavigate={navigateTo}
           onToast={showToast}
           cartCount={cartCount}
+          user={user}
         />
         <FloatingBagButton
           cartCount={cartCount}
@@ -1319,6 +1319,7 @@ export default function App() {
 
           {/* Yellow curved background shape */}
           <path
+            className="diagonal-yellow-path"
             d="M 1120 0 
                L 1440 0 
                L 1440 900 
@@ -1802,7 +1803,7 @@ export default function App() {
       </main>
 
       {/* Global Footer */}
-      <Footer onNavigate={(page) => setCurrentPage(page)} onToast={showToast} />
+      <Footer onNavigate={navigateTo} onToast={showToast} />
 
       {isCartOpen && (
         <CartDrawer

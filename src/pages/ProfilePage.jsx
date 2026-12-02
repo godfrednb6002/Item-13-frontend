@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import ThemeToggle from '../components/ThemeToggle';
 import SavedAddressesPage from './SavedAddressesPage';
+import LazyImage from '../components/LazyImage';
 import {
   ArrowLeft,
   ArrowRight,
@@ -541,11 +542,12 @@ function ProfilePage({ user, onNavigate, onSignOut, onToast, onAddToCart, initia
           <div className="profile-fav-list">
             {favoriteProducts.map((item) => (
               <div key={item.id} className="profile-fav-row">
-                <img
+                <LazyImage
                   src={item.image}
                   alt={item.name}
                   className="profile-fav-thumb"
-                  onError={(e) => { e.target.src = '/bistro-popcorn.jpg'; }}
+                  wrapperClassName="profile-fav-thumb-wrap"
+                  fallbackSrc="/bistro-popcorn.jpg"
                 />
                 <div className="profile-fav-info">
                   <div className="profile-fav-title-wrap">

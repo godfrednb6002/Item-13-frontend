@@ -1156,7 +1156,8 @@
   border-color: rgba(244, 182, 39, 0.25);
 }
 
-.profile-fav-thumb {
+.profile-fav-thumb,
+.profile-fav-thumb-wrap {
   width: 58px;
   height: 58px;
   border-radius: 12px;

@@ -21,6 +21,7 @@ import {
   PhoneCall
 } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
+import Footer from '../components/Footer';
 import '../styles/pages/landing-showcase.css';
 
 export default function LandingShowcasePage({
@@ -168,6 +169,7 @@ export default function LandingShowcasePage({
   };
 
   return (
+    <>
     <div className="inspo-landing-page">
       {/* Background ambient lighting */}
       <div className="inspo-ambient-glow" />
@@ -513,9 +515,14 @@ export default function LandingShowcasePage({
         {/* Glow behind package */}
         <div className="inspo-bottom-glow" />
 
-        {/* Big Item 13 text overlayed by image */}
+        {/* Big Welcome To item13 text overlayed by image */}
         <div className="inspo-big-watermark-title" aria-hidden="true">
-          item13
+          <div className="inspo-watermark-track">
+            <span>Welcome To item13 &nbsp;&bull;&nbsp; </span>
+            <span>Welcome To item13 &nbsp;&bull;&nbsp; </span>
+            <span>Welcome To item13 &nbsp;&bull;&nbsp; </span>
+            <span>Welcome To item13 &nbsp;&bull;&nbsp; </span>
+          </div>
         </div>
 
         {/* Opened package image container */}
@@ -536,5 +543,7 @@ export default function LandingShowcasePage({
         </div>
       </section>
     </div>
+    <Footer onNavigate={onNavigate} onToast={showToast} />
+    </>
   );
 }

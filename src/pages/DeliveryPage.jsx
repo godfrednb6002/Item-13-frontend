@@ -22,7 +22,7 @@ import ThemeToggle from '../components/ThemeToggle';
 
 const CITIES = ['All Zones', 'Accra', 'Tema', 'Kumasi', 'Surrounding Zones'];
 
-export default function DeliveryPage({ onNavigate, onToast, cartCount = 0, isEmbedded = false }) {
+export default function DeliveryPage({ onNavigate, onToast, cartCount = 0, isEmbedded = false, user = null }) {
   const [selectedCity, setSelectedCity] = useState('All Zones');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSpeedTab, setActiveSpeedTab] = useState('standard'); // 'standard' | 'express'
@@ -64,55 +64,79 @@ export default function DeliveryPage({ onNavigate, onToast, cartCount = 0, isEmb
 
   return (
     <div className="delivery-page-wrapper">
-      {/* Top Sticky Header (only shown when not embedded in dashboard drawer) */}
+      {/* Top Sticky Header & Breadcrumbs Shell (matching Menu Page) */}
       {!isEmbedded && (
-        <header className="delivery-header">
-          <div className="delivery-header-inner">
-            <a
-              href="/dashboard"
-              className="delivery-back-btn"
-              onClick={(e) => {
-                e.preventDefault();
-                if (onNavigate) onNavigate('welcome');
-              }}
-              aria-label="Back to homepage"
-              style={{ textDecoration: 'none' }}
-            >
-              <ArrowLeft size={18} />
-              <span>Homepage</span>
-            </a>
-
-            <a
-              href="/"
-              className="delivery-brand"
-              onClick={(e) => {
-                e.preventDefault();
-                if (onNavigate) onNavigate('home');
-              }}
-              title="Item13 — The Unexpected Essential"
-              style={{ textDecoration: 'none' }}
-            >
-              <img src="/item13Logo-trimmed.png" alt="Item13 Logo" className="delivery-brand-logo" />
-              <span className="brand-logo-tagline">THE UNEXPECTED ESSENTIAL</span>
-            </a>
-
-            <div className="delivery-header-actions">
-              <ThemeToggle />
+        <div className="pdp-top-nav-shell">
+          <header className="pdp-header">
+            <div className="pdp-header-inner">
               <a
-                href="/menu"
-                className="delivery-nav-menu-btn"
+                href={user ? "/a" : "/"}
+                className="pdp-header-brand"
                 onClick={(e) => {
                   e.preventDefault();
-                  if (onNavigate) onNavigate('menu');
+                  if (onNavigate) onNavigate(user ? 'home' : 'landing');
                 }}
+                style={{ textDecoration: 'none', cursor: 'pointer' }}
+                title="Go to Homepage"
+              >
+                <img src="/item13Logo-trimmed.png" alt="Item13 Logo" className="brand-logo-img pdp-brand-logo" />
+                <span className="brand-logo-tagline">
+                  THE UNEXPECTED<span className="brand-tagline-space"> </span><br className="brand-tagline-break" />ESSENTIAL
+                </span>
+              </a>
+
+              <div className="pdp-header-actions">
+                <a
+                  href={user ? "/a" : "/"}
+                  className="pdp-back-button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onNavigate) onNavigate(user ? 'home' : 'landing');
+                  }}
+                  style={{ textDecoration: 'none' }}
+                  title="Back to Store"
+                >
+                  <ArrowLeft size={18} />
+                  <span>Back to Store</span>
+                </a>
+
+                <ThemeToggle />
+
+                <a
+                  href="/menu"
+                  className="delivery-nav-menu-btn"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onNavigate) onNavigate('menu');
+                  }}
+                  style={{ textDecoration: 'none' }}
+                >
+                  <ShoppingBag size={16} />
+                  <span>Browse Menu</span>
+                </a>
+              </div>
+            </div>
+          </header>
+
+          {/* Breadcrumbs Row */}
+          <div className="pdp-breadcrumbs-bar">
+            <div className="pdp-breadcrumbs-inner">
+              <a
+                href={user ? "/a" : "/"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onNavigate) onNavigate(user ? 'home' : 'landing');
+                }}
+                className="crumb-link"
                 style={{ textDecoration: 'none' }}
               >
-                <ShoppingBag size={16} />
-                <span>Browse Menu</span>
+                Home
               </a>
+              <span className="crumb-sep">/</span>
+              <span className="crumb-current">Delivery</span>
             </div>
           </div>
-        </header>
+        </div>
       )}
 
       {/* Hero Banner */}

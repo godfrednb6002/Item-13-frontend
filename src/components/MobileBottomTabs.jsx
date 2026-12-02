@@ -15,7 +15,8 @@ import {
   PartyPopper,
   Info,
   PhoneCall,
-  LogOut
+  LogOut,
+  ArrowUp
 } from 'lucide-react';
 import '../styles/components/mobile-bottom-tabs.css';
 
@@ -193,10 +194,24 @@ export default function MobileBottomTabs({
     },
   ];
 
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 120);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
     <>
       {/* Floating Mobile Capsule Tab Bar */}
-      <nav className="mobile-bottom-tabbar" aria-label="Mobile Navigation">
+      <nav
+        className={`mobile-bottom-tabbar ${isScrolled ? 'has-scroll-top' : ''}`}
+        aria-label="Mobile Navigation"
+      >
         <button
           type="button"
           className={`mobile-tab-item ${activeTab === 'dashboard' && !isMoreDrawerOpen ? 'active' : ''}`}
@@ -260,6 +275,19 @@ export default function MobileBottomTabs({
             <MoreHorizontal size={21} />
           </div>
           <span className="mobile-tab-label">More</span>
+        </button>
+
+        <button
+          type="button"
+          className="mobile-tab-item mobile-scroll-top-btn"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll to top"
+          tabIndex={isScrolled ? 0 : -1}
+        >
+          <div className="mobile-tab-icon-wrap">
+            <ArrowUp size={20} />
+          </div>
+          <span className="mobile-tab-label">Top</span>
         </button>
       </nav>
 

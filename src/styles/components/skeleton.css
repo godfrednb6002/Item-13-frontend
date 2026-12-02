@@ -110,9 +110,14 @@ html.light-theme .catalog-card-skeleton {
   .catalog-card-skeleton .skeleton-line.md {
     height: 13px;
   }
+  .catalog-card-skeleton .skeleton-body .skeleton-row:last-child {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
   .catalog-card-skeleton .skeleton-line.btn {
-    height: 26px;
-    width: 55px;
+    height: 30px;
+    width: 100%;
   }
 }
 

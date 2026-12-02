@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowLeft, ArrowRight, ShieldCheck, Check, Sparkles, Gift } from 'lucide-react';
+import LandingDotGrid from '../components/LandingDotGrid';
 
 export default function AuthPage({ initialMode = 'login', onNavigate, onAuthSuccess }) {
   const [mode, setMode] = useState(initialMode); // 'login' | 'signup'
@@ -276,6 +277,7 @@ export default function AuthPage({ initialMode = 'login', onNavigate, onAuthSucc
       {/* Background ambient decorative glows */}
       <div className={`login-glow-bg login-glow-gold ${isLogin ? 'glow-pos-right' : 'glow-pos-left'}`} />
       <div className="login-glow-bg login-glow-dark" />
+      <LandingDotGrid />
 
       {/* Top Bar Navigation */}
       <header className="login-header">

@@ -1744,17 +1744,9 @@ html.light-theme .inspo-big-watermark-title {
    ========================================================================== */
 .inspo-dot-grid {
   position: absolute;
-  inset: -28px;
+  inset: 0;
   pointer-events: none;
   z-index: 2;
-  opacity: 1;
-  background-image: radial-gradient(rgba(244, 182, 39, 0.22) 1.5px, transparent 1.5px);
-  background-size: 24px 24px;
-  will-change: transform;
-}
-
-html.light-theme .inspo-dot-grid {
-  background-image: radial-gradient(rgba(164, 109, 0, 0.24) 1.5px, transparent 1.5px);
 }
 
 @media (hover: none), (pointer: coarse) {

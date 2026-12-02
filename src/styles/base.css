@@ -153,3 +153,41 @@ a {
     background: transparent !important;
   }
 }
+
+/* ==========================================================================
+   GLOBAL CURSOR SPOTLIGHT
+   Subtle golden radial glow following the pointer on desktop devices
+   ========================================================================== */
+.cursor-spotlight {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    420px circle at var(--spot-x, -9999px) var(--spot-y, -9999px),
+    rgba(244, 182, 39, 0.11),
+    rgba(244, 182, 39, 0.04) 40%,
+    transparent 70%
+  );
+}
+
+.cursor-spotlight.is-visible {
+  opacity: 1;
+}
+
+html.light-theme .cursor-spotlight {
+  background: radial-gradient(
+    420px circle at var(--spot-x, -9999px) var(--spot-y, -9999px),
+    rgba(212, 155, 20, 0.12),
+    rgba(212, 155, 20, 0.04) 40%,
+    transparent 70%
+  );
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-spotlight {
+    display: none;
+  }
+}

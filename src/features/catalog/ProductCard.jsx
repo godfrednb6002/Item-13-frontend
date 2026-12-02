@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Star, ShoppingBag, Eye, Heart } from 'lucide-react';
 import { getSavedFavorites, toggleFavorite } from './favoritesStorage';
 import LazyImage from '../../components/LazyImage';
+import { useTilt } from '../../hooks/useTilt';
 
 export default function ProductCard({ product, onAddToCart, onQuickView, onNavigate, onToast }) {
+  const tilt = useTilt({ maxTilt: 6, scale: 1.015 });
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;
   const [isFav, setIsFav] = useState(() => getSavedFavorites().includes(product.id));
   const [isReflecting, setIsReflecting] = useState(false);
@@ -66,7 +68,12 @@ export default function ProductCard({ product, onAddToCart, onQuickView, onNavig
   };
 
   return (
-    <div className={`catalog-card ${isReflecting ? 'has-reflection' : ''}`}>
+    <div
+      ref={tilt.ref}
+      onMouseMove={tilt.onMouseMove}
+      onMouseLeave={tilt.onMouseLeave}
+      className={`catalog-card ${isReflecting ? 'has-reflection' : ''}`}
+    >
       {/* Thumbnail + Badges */}
       <div className="catalog-card-image-wrapper">
         <LazyImage

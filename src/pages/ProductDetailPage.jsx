@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTilt } from '../hooks/useTilt';
 import {
   ArrowLeft,
   Star,
@@ -61,6 +62,7 @@ export default function ProductDetailPage({
   cartCount = 0,
   onToast
 }) {
+  const imageTilt = useTilt({ maxTilt: 5, scale: 1.01 });
   const product = PRODUCTS.find((p) => p.id === productId) || PRODUCTS[0];
 
   const availableSizes = product.sizes && product.sizes.length > 0 ? product.sizes : TUB_SIZES;
@@ -271,7 +273,12 @@ export default function ProductDetailPage({
                 </p>
               </div>
 
-              <div className="pdp-main-image-card">
+              <div
+                ref={imageTilt.ref}
+                onMouseMove={imageTilt.onMouseMove}
+                onMouseLeave={imageTilt.onMouseLeave}
+                className="pdp-main-image-card"
+              >
                 {product.badge && <span className="pdp-badge-pill">{product.badge}</span>}
                 <div className="pdp-actions-overlay">
                   <button

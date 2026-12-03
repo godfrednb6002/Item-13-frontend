@@ -31,6 +31,17 @@ export default function MobileBottomTabs({
   setUser,
   showToast
 }) {
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 120);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   // If user is not logged in, do not display the mobile bottom navigation bar
   if (!user) {
     return null;
@@ -193,17 +204,6 @@ export default function MobileBottomTabs({
       action: () => handleTabNavigate(() => onNavigate && onNavigate('contact'))
     },
   ];
-
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => {
-      setIsScrolled(window.scrollY > 120);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   return (
     <>

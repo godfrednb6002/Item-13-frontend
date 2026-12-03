@@ -669,6 +669,33 @@ export default function App() {
           onClick={() => setIsCartOpen(true)}
           isCartOpen={isCartOpen}
         />
+        {isCartOpen && (
+          <CartDrawer
+            items={cartItems}
+            onClose={() => setIsCartOpen(false)}
+            onNavigate={navigateTo}
+            onContinueShopping={() => {
+              setIsCartOpen(false);
+              navigateTo('menu');
+            }}
+            onCheckout={() => {
+              setIsCartOpen(false);
+              navigateTo('checkout');
+            }}
+            onAddItem={addItemToCart}
+            onUpdateQuantity={(productId, quantity) => {
+              setCartItems((items) => items.map((item) =>
+                item.id === productId
+                  ? { ...item, quantity: Math.max(1, Math.min(item.stock, quantity)) }
+                  : item,
+              ));
+            }}
+            onRemoveItem={(productId) => {
+              setCartItems((items) => items.filter((item) => item.id !== productId));
+            }}
+            onToast={showToast}
+          />
+        )}
       </>
     );
   }
